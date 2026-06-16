@@ -1,0 +1,1669 @@
+CellProfiler Pipeline: http://www.cellprofiler.org
+Version:5
+DateRevision:426
+GitHash:
+ModuleCount:122
+HasImagePlaneDetails:False
+
+Images:[module_num:1|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['To begin creating your project, use the Images module to compile a list of files and/or folders that you want to analyze. You can also specify a set of rules to include only the desired files in your selected folders.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    :
+    Filter images?:Images only
+    Select the rule criteria:and (extension does isimage) (directory doesnot containregexp "[\\\\/]\\.")
+
+Metadata:[module_num:2|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:['The Metadata module optionally allows you to extract information describing your images (i.e, metadata) which will be stored along with your measurements. This information can be contained in the file name and/or location, or in an external file.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Extract metadata?:Yes
+    Metadata data type:Text
+    Metadata types:{}
+    Extraction method count:1
+    Metadata extraction method:Extract from file/folder names
+    Metadata source:Folder name
+    Regular expression to extract from file name:^(?P<Plate>.*)_(?P<Well>[A-P][0-9]{2})_s(?P<Site>[0-9])_w(?P<ChannelNumber>[0-9])
+    Regular expression to extract from folder name:^.*\\(?P<SampleID>N\d{5})_(?P<Target>.+?)_(?P<Magnification>\d+X)(?:_(?P<OptionalSuffix>[^\\]+))?(?:\\(?P<Subfolder>[^\\]+))?.*$
+    Extract metadata from:All images
+    Select the filtering criteria:and (file does contain "")
+    Metadata file location:Elsewhere...|
+    Match file and image metadata:[]
+    Use case insensitive matching?:No
+    Metadata file name:None
+    Does cached metadata exist?:Yes
+
+NamesAndTypes:[module_num:3|svn_version:'Unknown'|variable_revision_number:8|show_window:False|notes:['The NamesAndTypes module allows you to assign a meaningful name to each image by which other modules will refer to it.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Assign a name to:All images
+    Select the image type:Color image
+    Name to assign these images:Rawdata
+    Match metadata:[]
+    Image set matching method:Order
+    Set intensity range from:Image metadata
+    Assignments count:1
+    Single images count:0
+    Maximum intensity:255.0
+    Process as 3D?:No
+    Relative pixel spacing in X:1.0
+    Relative pixel spacing in Y:1.0
+    Relative pixel spacing in Z:1.0
+    Select the rule criteria:and (file does contain "")
+    Name to assign these images:DNA
+    Name to assign these objects:Cell
+    Select the image type:Grayscale image
+    Set intensity range from:Image metadata
+    Maximum intensity:255.0
+
+Groups:[module_num:4|svn_version:'Unknown'|variable_revision_number:2|show_window:False|notes:['The Groups module optionally allows you to split your list of images into image subsets (groups) which will be processed independently of each other. Examples of groupings include screening batches, microtiter plates, time-lapse movies, etc.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Do you want to group your images?:Yes
+    grouping metadata count:2
+    Metadata category:SampleID
+    Metadata category:Subfolder
+
+UnmixColors:[module_num:5|svn_version:'Unknown'|variable_revision_number:2|show_window:True|notes:['Unmixes Red ISH signal color, black artifact color, and blue-purple hematoxylin color, converts to greyscale on black background']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Stain count:3
+    Select the input color image:Rawdata
+    Name the output image:RedISH
+    Stain:Custom
+    Red absorbance:0.05
+    Green absorbance:1
+    Blue absorbance:1
+    Name the output image:Exclusion
+    Stain:Custom
+    Red absorbance:1
+    Green absorbance:1
+    Blue absorbance:1
+    Name the output image:Hematoxylin
+    Stain:Hematoxylin and PAS
+    Red absorbance:0.5
+    Green absorbance:0.5
+    Blue absorbance:0.5
+
+ReduceNoise:[module_num:6|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Pre-segmentation noise reduction of hematoxylin channel ']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:Hematoxylin
+    Name the output image:HematoxylinReducedNoise
+    Size:5
+    Distance:10
+    Cut-off distance:0.05
+
+ColorToGray:[module_num:7|svn_version:'Unknown'|variable_revision_number:4|show_window:True|notes:['Converts raw brightfield image to greyscale for segmentation']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:Rawdata
+    Conversion method:Combine
+    Image type:RGB
+    Name the output image:RawdataGray
+    Relative weight of the red channel:1.0
+    Relative weight of the green channel:1.0
+    Relative weight of the blue channel:1.0
+    Convert red to gray?:Yes
+    Name the output image:OrigRed
+    Convert green to gray?:Yes
+    Name the output image:OrigGreen
+    Convert blue to gray?:Yes
+    Name the output image:OrigBlue
+    Convert hue to gray?:Yes
+    Name the output image:OrigHue
+    Convert saturation to gray?:Yes
+    Name the output image:OrigSaturation
+    Convert value to gray?:Yes
+    Name the output image:OrigValue
+    Channel count:1
+    Channel number:1
+    Relative weight of the channel:1.0
+    Image name:Channel1
+
+RunCellpose:[module_num:8|svn_version:'Unknown'|variable_revision_number:6|show_window:True|notes:['Segmentation of nuclei from greyscale brightfield image using user-trained machine learning model (1); trained on hematoxylin-stained canine muscle nuclei']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:RawdataGray
+    Rescale images before running Cellpose:Yes
+    Run CellPose in docker or local python environment:Docker
+    Select Cellpose docker image:v2
+    Expected object diameter:cellprofiler/runcellpose_omnipose_no_pretrained:1.0.2
+    Detection mode:cellprofiler/runcellpose_with_pretrained:2.3.2
+    Name the output object:cellprofiler/runcellpose_with_pretrained:3.1.1.2
+    Use GPU:cellprofiler/runcellpose_with_pretrained:4.0.6
+    Use averaging:No
+    Supply nuclei image as well?:35
+    Select the nuclei image:cyto
+    Save probability image?:custom
+    Name the probability image:cyto3
+    Location of the pre-trained model file:cpsam
+    Pre-trained model file name:RunCellpose_Brightfield
+    Flow threshold:Yes
+    Cell probability threshold:No
+    GPU memory share for each worker:No
+    Stitch Threshold:None
+    Use 3D:No
+    Minimum size:Probabilities
+    Use Omnipose for mask reconstruction:Elsewhere...|C:\\Program Files\\CellProfiler\\CellPoseModels
+    Invert images:20X_HE_CP3_nuc_v27
+    Remove objects that are touching the edge?:0.7
+    Rescale probability map?:0.0
+
+RunCellpose:[module_num:9|svn_version:'Unknown'|variable_revision_number:6|show_window:True|notes:['Segmentation of nuclei from color-unmixed and noise reduced Hematoxylin image using user-trained machine learning model (2); trained on DAPI stained mouse muscle nuclei']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:HematoxylinReducedNoise
+    Rescale images before running Cellpose:Yes
+    Run CellPose in docker or local python environment:Docker
+    Select Cellpose docker image:v2
+    Expected object diameter:cellprofiler/runcellpose_omnipose_no_pretrained:1.0.2
+    Detection mode:cellprofiler/runcellpose_with_pretrained:2.3.2
+    Name the output object:cellprofiler/runcellpose_with_pretrained:3.1.1.2
+    Use GPU:cellprofiler/runcellpose_with_pretrained:4.0.6
+    Use averaging:No
+    Supply nuclei image as well?:35
+    Select the nuclei image:cyto
+    Save probability image?:custom
+    Name the probability image:cyto3
+    Location of the pre-trained model file:cpsam
+    Pre-trained model file name:RunCellpose_Unmixed
+    Flow threshold:Yes
+    Cell probability threshold:No
+    GPU memory share for each worker:No
+    Stitch Threshold:None
+    Use 3D:No
+    Minimum size:Probabilities
+    Use Omnipose for mask reconstruction:Elsewhere...|C:\\Program Files\\CellProfiler\\CellPoseModels
+    Invert images:Nuclei_V10
+    Remove objects that are touching the edge?:0.7
+    Rescale probability map?:0.0
+
+MeasureObjectIntensity:[module_num:10|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:['Measures intensity of UnMixed Exclusion and Hematoxylin color in nuclei segmented from the brightfield image for first QC']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select images to measure:Exclusion, Hematoxylin
+    Select objects to measure:RunCellpose_Brightfield
+
+DisplayDataOnImage:[module_num:11|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:RunCellpose_Brightfield
+    Measurement to display:Intensity_MeanIntensity_Hematoxylin
+    Select the image on which to display the measurements:Rawdata
+    Text color:red
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:2
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:bold
+
+FilterObjects:[module_num:12|svn_version:'Unknown'|variable_revision_number:10|show_window:True|notes:['First QC for RunCellpose_Brightfield objects (may have segmented brown/black/gray artifacts, or non-nuclei). RunCellose_Unmixed objects were already seperated from Exclusion color. Here, true nuclei should have significant Hematoxylin intensity (>0.2 MeanIntensity) from UnmixColors. ']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the objects to filter:RunCellpose_Brightfield
+    Name the output objects:RunCellPose_BrightfieldQC1
+    Select the filtering mode:Measurements
+    Select the filtering method:Limits
+    Select the objects that contain the filtered objects:None
+    Select the location of the rules or classifier file:Elsewhere...|
+    Rules or classifier file name:rules.txt
+    Class number:1
+    Measurement count:1
+    Additional object count:0
+    Assign overlapping child to:Both parents
+    Keep removed objects as a separate set?:Yes
+    Name the objects removed by the filter:InitialArtifactNuclei
+    Select the measurement to filter by:Intensity_MeanIntensity_Hematoxylin
+    Filter using a minimum measurement value?:Yes
+    Minimum value:0.2
+    Filter using a maximum measurement value?:No
+    Maximum value:1.0
+    Allow fuzzy feature matching?:No
+
+CombineObjects:[module_num:13|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Combines segmented nuclei object sets']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:True]
+    Select initial object set:RunCellPose_BrightfieldQC1
+    Select object set to combine:RunCellpose_Unmixed
+    Select how to handle overlapping objects:Merge
+    Name the combined object set:RunCellposeCombined
+
+MeasureObjectIntensity:[module_num:14|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select images to measure:Exclusion, Hematoxylin, HematoxylinReducedNoise, RedISH
+    Select objects to measure:RunCellposeCombined
+
+MeasureObjectSizeShape:[module_num:15|svn_version:'Unknown'|variable_revision_number:3|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select object sets to measure:RunCellposeCombined
+    Calculate the Zernike features?:No
+    Calculate the advanced features?:No
+
+FilterObjects:[module_num:16|svn_version:'Unknown'|variable_revision_number:10|show_window:True|notes:["Filter to isolate small Nuclei objects for QC, to make sure they don't actually represent large ISH signals, which may have been segmented as nuclei in the RunCellpose_Brightfield step. "]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the objects to filter:RunCellposeCombined
+    Name the output objects:NonSmallNucleiObjects
+    Select the filtering mode:Measurements
+    Select the filtering method:Limits
+    Select the objects that contain the filtered objects:None
+    Select the location of the rules or classifier file:Elsewhere...|
+    Rules or classifier file name:rules.txt
+    Class number:1
+    Measurement count:1
+    Additional object count:0
+    Assign overlapping child to:Both parents
+    Keep removed objects as a separate set?:Yes
+    Name the objects removed by the filter:SmallNucleiObjects
+    Select the measurement to filter by:AreaShape_Area
+    Filter using a minimum measurement value?:Yes
+    Minimum value:300
+    Filter using a maximum measurement value?:No
+    Maximum value:0.7
+    Allow fuzzy feature matching?:No
+
+OverlayOutlines:[module_num:17|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display outlines on a blank image?:No
+    Select image on which to display outlines:Rawdata
+    Name the output image:Outlines_RunCellPoseCombined
+    Outline display mode:Color
+    Select method to determine brightness of outlines:Max of image
+    How to outline:Thick
+    Select outline color:Red
+    Select objects to display:NonSmallNucleiObjects
+    Select outline color:blue
+    Select objects to display:SmallNucleiObjects
+
+MeasureObjectIntensity:[module_num:18|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select images to measure:Exclusion, Hematoxylin, HematoxylinReducedNoise, RedISH
+    Select objects to measure:NonSmallNucleiObjects, SmallNucleiObjects
+
+MeasureObjectSizeShape:[module_num:19|svn_version:'Unknown'|variable_revision_number:3|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select object sets to measure:NonSmallNucleiObjects, SmallNucleiObjects
+    Calculate the Zernike features?:No
+    Calculate the advanced features?:No
+
+DisplayDataOnImage:[module_num:20|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:SmallNucleiObjects
+    Measurement to display:AreaShape_Area
+    Select the image on which to display the measurements:Outlines_RunCellPoseCombined
+    Text color:red
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:0
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:normal
+
+DisplayDataOnImage:[module_num:21|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:SmallNucleiObjects
+    Measurement to display:Intensity_MeanIntensity_RedISH
+    Select the image on which to display the measurements:Outlines_RunCellPoseCombined
+    Text color:red
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:02
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:normal
+
+FilterObjects:[module_num:22|svn_version:'Unknown'|variable_revision_number:10|show_window:True|notes:["Filter to QC small Nuclei to make sure they don't actually represent large ISH signals, which may have been segmented as nuclei in the RunCellpose_Brightfield step. ISH signals are now seperated from small nuclei. Isolated small nuclei are added back to the main nuclei population in the next step. "]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the objects to filter:SmallNucleiObjects
+    Name the output objects:SmallNuclei_QC
+    Select the filtering mode:Measurements
+    Select the filtering method:Limits
+    Select the objects that contain the filtered objects:None
+    Select the location of the rules or classifier file:Elsewhere...|
+    Rules or classifier file name:rules.txt
+    Class number:1
+    Measurement count:1
+    Additional object count:0
+    Assign overlapping child to:Both parents
+    Keep removed objects as a separate set?:Yes
+    Name the objects removed by the filter:ISHsingledotsQC
+    Select the measurement to filter by:Intensity_MeanIntensity_RedISH
+    Filter using a minimum measurement value?:No
+    Minimum value:200
+    Filter using a maximum measurement value?:Yes
+    Maximum value:0.2
+    Allow fuzzy feature matching?:No
+
+CombineObjects:[module_num:23|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['QC-passed small nuclei are combined back with NonSmall Nuclei. This is the first set: Nuclei_QC1']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select initial object set:SmallNuclei_QC
+    Select object set to combine:NonSmallNucleiObjects
+    Select how to handle overlapping objects:Merge
+    Name the combined object set:Nuclei_QC1
+
+ReduceNoise:[module_num:24|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Noise Reduction of the Exclusion Color Channel']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:Exclusion
+    Name the output image:ExclusionReduceNoise
+    Size:7
+    Distance:11
+    Cut-off distance:0.1
+
+MedianFilter:[module_num:25|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Median Filter processing of the Exclusion Color Channel']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:ExclusionReduceNoise
+    Name the output image:ExclusionMedianFilter
+    Window:7
+
+Threshold:[module_num:26|svn_version:'Unknown'|variable_revision_number:12|show_window:True|notes:['Otsu 2-class thresholding of the Median Filtered Exclusion Color Channel']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:ExclusionMedianFilter
+    Name the output image:ExclusionThreshold
+    Threshold strategy:Adaptive
+    Thresholding method:Robust Background
+    Threshold smoothing scale:0.5
+    Threshold correction factor:1
+    Lower and upper bounds on threshold:0.25,1.0
+    Manual threshold:0.0
+    Select the measurement to threshold with:None
+    Two-class or three-class thresholding?:Two classes
+    Log transform before thresholding?:No
+    Assign pixels in the middle intensity class to the foreground or the background?:Background
+    Size of adaptive window:20
+    Lower outlier fraction:0.05
+    Upper outlier fraction:0.05
+    Averaging method:Mean
+    Variance method:Standard deviation
+    # of deviations:2.0
+    Thresholding method:Otsu
+
+ConvertImageToObjects:[module_num:27|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Converts thresholded Exclusion Color Channel binary to objects for downstream QC']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:ExclusionThreshold
+    Name the output object:ExclusionThresholdObjects
+    Convert to boolean image:Yes
+    Preserve original labels:No
+    Background label:0
+    Connectivity:0
+
+MeasureObjectIntensity:[module_num:28|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select images to measure:Exclusion, ExclusionMedianFilter, ExclusionReduceNoise, RedISH
+    Select objects to measure:ExclusionThresholdObjects
+
+DisplayDataOnImage:[module_num:29|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:ExclusionThresholdObjects
+    Measurement to display:Intensity_MeanIntensity_RedISH
+    Select the image on which to display the measurements:ExclusionThreshold
+    Text color:red
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:2
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:bold
+
+FilterObjects:[module_num:30|svn_version:'Unknown'|variable_revision_number:10|show_window:True|notes:['Keeps excluded objects that are actually ISH signals (high intensity of red) that may have been misidentified as black pixels']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the objects to filter:ExclusionThresholdObjects
+    Name the output objects:ExclusionThresholdObjectsQC1
+    Select the filtering mode:Measurements
+    Select the filtering method:Limits
+    Select the objects that contain the filtered objects:None
+    Select the location of the rules or classifier file:Elsewhere...|
+    Rules or classifier file name:rules.txt
+    Class number:1
+    Measurement count:1
+    Additional object count:0
+    Assign overlapping child to:Both parents
+    Keep removed objects as a separate set?:No
+    Name the objects removed by the filter:RemovedObjects
+    Select the measurement to filter by:Intensity_MeanIntensity_RedISH
+    Filter using a minimum measurement value?:No
+    Minimum value:0.0
+    Filter using a maximum measurement value?:Yes
+    Maximum value:0.5
+    Allow fuzzy feature matching?:No
+
+MaskObjects:[module_num:31|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['Identifies nuclei with more than or equal to 5% overlap with an otsu-thresholded Exclusion Color artifact object']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select objects to be masked:Nuclei_QC1
+    Name the masked objects:ExclusionColorQC1
+    Mask using a region defined by other objects or by binary image?:Objects
+    Select the masking object:ExclusionThresholdObjectsQC1
+    Select the masking image:ExclusionThreshold
+    Handling of objects that are partially masked:Remove depending on overlap
+    Fraction of object that must overlap:0.05
+    Numbering of resulting objects:Renumber
+    Invert the mask?:No
+
+MaskObjects:[module_num:32|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['First, object-based Exclusion Color QC; from the Nuclei_QC1 object set, removes nuclei identified in previous steps with more than or equal to 5% overlap with an otsu-thresholded Exclusion Color artifact object']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select objects to be masked:Nuclei_QC1
+    Name the masked objects:Nuclei_QC2
+    Mask using a region defined by other objects or by binary image?:Objects
+    Select the masking object:ExclusionColorQC1
+    Select the masking image:ExclusionThreshold
+    Handling of objects that are partially masked:Remove depending on overlap
+    Fraction of object that must overlap:0.05
+    Numbering of resulting objects:Renumber
+    Invert the mask?:Yes
+
+MeasureObjectIntensity:[module_num:33|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select images to measure:Exclusion, ExclusionMedianFilter, ExclusionReduceNoise, ExclusionThreshold
+    Select objects to measure:Nuclei_QC2
+
+DisplayDataOnImage:[module_num:34|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:Nuclei_QC2
+    Measurement to display:Intensity_MeanIntensity_ExclusionMedianFilter
+    Select the image on which to display the measurements:Outlines_RunCellPoseCombined
+    Text color:red
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:2
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:bold
+
+DisplayDataOnImage:[module_num:35|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:Nuclei_QC2
+    Measurement to display:Intensity_IntegratedIntensity_ExclusionThreshold
+    Select the image on which to display the measurements:Outlines_RunCellPoseCombined
+    Text color:red
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:2
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:bold
+
+FilterObjects:[module_num:36|svn_version:'Unknown'|variable_revision_number:10|show_window:True|notes:['Second, intensity-based Exclusion Color QC of nuclei from the Nuclei_QC2 object set, this removes any nuclei that have strong integrated intensity of exclusion color channel, regardless of their otsu threshold and conversion to objects. Resulting object set is Nuclei_QC3']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the objects to filter:Nuclei_QC2
+    Name the output objects:Nuclei_QC3
+    Select the filtering mode:Measurements
+    Select the filtering method:Limits
+    Select the objects that contain the filtered objects:None
+    Select the location of the rules or classifier file:Elsewhere...|
+    Rules or classifier file name:rules.txt
+    Class number:1
+    Measurement count:1
+    Additional object count:0
+    Assign overlapping child to:Both parents
+    Keep removed objects as a separate set?:Yes
+    Name the objects removed by the filter:ExclusionColorQC2
+    Select the measurement to filter by:Intensity_IntegratedIntensity_ExclusionThreshold
+    Filter using a minimum measurement value?:No
+    Minimum value:20
+    Filter using a maximum measurement value?:Yes
+    Maximum value:20
+    Allow fuzzy feature matching?:No
+
+CombineObjects:[module_num:37|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Combines nuclei excluded in both previous Exclusion Color QC steps']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select initial object set:ExclusionColorQC1
+    Select object set to combine:ExclusionColorQC2
+    Select how to handle overlapping objects:Merge
+    Name the combined object set:ExclusionColorQC3
+
+CombineObjects:[module_num:38|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Combines two previous object- and intensity-based Exclusion Color QC removed nuclei with the initial excluded nuclei from Hematoxylin color QC']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select initial object set:ExclusionColorQC3
+    Select object set to combine:InitialArtifactNuclei
+    Select how to handle overlapping objects:Merge
+    Name the combined object set:ExclusionColorQCfinal
+
+MeasureObjectSizeShape:[module_num:39|svn_version:'Unknown'|variable_revision_number:3|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select object sets to measure:Nuclei_QC3
+    Calculate the Zernike features?:Yes
+    Calculate the advanced features?:No
+
+FilterObjects:[module_num:40|svn_version:'Unknown'|variable_revision_number:10|show_window:True|notes:['Size-based QC of Nuclei_QC3 object set, removes any nuclei objects with area less than 15 pixels^2. Resulting object set is Nuclei_QC4']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the objects to filter:Nuclei_QC3
+    Name the output objects:Nuclei_QC4
+    Select the filtering mode:Measurements
+    Select the filtering method:Limits
+    Select the objects that contain the filtered objects:None
+    Select the location of the rules or classifier file:Elsewhere...|
+    Rules or classifier file name:rules.txt
+    Class number:1
+    Measurement count:1
+    Additional object count:0
+    Assign overlapping child to:Both parents
+    Keep removed objects as a separate set?:Yes
+    Name the objects removed by the filter:SizeQCNucs
+    Select the measurement to filter by:AreaShape_Area
+    Filter using a minimum measurement value?:Yes
+    Minimum value:15
+    Filter using a maximum measurement value?:No
+    Maximum value:400
+    Allow fuzzy feature matching?:No
+
+DilateObjects:[module_num:41|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Slightly enlarges Nuclei (3 pixel disc aka rolling-ball) to correct for Cellpose oversegmentation']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input object:Nuclei_QC4
+    Name the output object:NucleiDilatedFinal
+    Structuring element:disk,3
+
+ReduceNoise:[module_num:42|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['ISH signal color channel processing, Noise reduction']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:RedISH
+    Name the output image:ISHReduceNoise
+    Size:3
+    Distance:11
+    Cut-off distance:0.1
+
+MedianFilter:[module_num:43|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['ISH signal Color Channel processing, Median Filter']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:ISHReduceNoise
+    Name the output image:ISHMedianFilter
+    Window:7
+
+ConvertImageToObjects:[module_num:44|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Converts Median Filtered ISH signal Color Channel to an object set (ISH object set 1)']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:ISHMedianFilter
+    Name the output object:ISHobjects1_Median
+    Convert to boolean image:Yes
+    Preserve original labels:No
+    Background label:0
+    Connectivity:0
+
+DeclumpObjects:[module_num:45|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Attempts to de-clump objects generated from clusters of signals in ISH object set 1 using intensity-based declumping (referencing Median Filtered image) with 3-pixel disc']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input object:ISHobjects1_Median
+    Name the output object:ISHobjects1_MedianDeclumped
+    Declump method:Intensity
+    Reference Image:ISHMedianFilter
+    Segmentation distance transform smoothing factor:1.0
+    Minimum distance between seeds:1
+    Minimum absolute internal distance:0.0
+    Pixels from border to exclude:0
+    Maximum number of seeds:-1
+    Structuring element for seed dilation:disk,3
+    Watershed connectivity:1
+
+EnhanceOrSuppressFeatures:[module_num:46|svn_version:'Unknown'|variable_revision_number:7|show_window:True|notes:['ISH signal Color Channel processing, Enhance Speckles (size 20 pixels or less)']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:True]
+    Select the input image:RedISH
+    Name the output image:ISHEnhanced
+    Select the operation:Enhance
+    Feature size:20
+    Feature type:Speckles
+    Range of hole sizes:1,10
+    Smoothing scale:2.0
+    Shear angle:0.0
+    Decay:0.95
+    Enhancement method:Tubeness
+    Speed and accuracy:Slow
+    Rescale result image:No
+
+Threshold:[module_num:47|svn_version:'Unknown'|variable_revision_number:12|show_window:True|notes:['Adaptive Robust Background thresholding (30-pixel window) using the Enhanced Speckles ISH Color Channel  ']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:ISHEnhanced
+    Name the output image:ISHThreshold2_Enhanced
+    Threshold strategy:Adaptive
+    Thresholding method:Otsu
+    Threshold smoothing scale:0.25
+    Threshold correction factor:1.5
+    Lower and upper bounds on threshold:0.15,1.0
+    Manual threshold:0.0
+    Select the measurement to threshold with:None
+    Two-class or three-class thresholding?:Three classes
+    Log transform before thresholding?:No
+    Assign pixels in the middle intensity class to the foreground or the background?:Background
+    Size of adaptive window:30
+    Lower outlier fraction:0.1
+    Upper outlier fraction:0
+    Averaging method:Mean
+    Variance method:Standard deviation
+    # of deviations:2.0
+    Thresholding method:Robust Background
+
+ConvertImageToObjects:[module_num:48|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Converts Robust Background Thresholded, Enhanced Speckles ISH Color Channel to an object set']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:ISHThreshold2_Enhanced
+    Name the output object:ISHobjects2_Enhanced
+    Convert to boolean image:Yes
+    Preserve original labels:No
+    Background label:0
+    Connectivity:0
+
+MeasureObjectSizeShape:[module_num:49|svn_version:'Unknown'|variable_revision_number:3|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select object sets to measure:ISHobjects2_Enhanced
+    Calculate the Zernike features?:No
+    Calculate the advanced features?:No
+
+FilterObjects:[module_num:50|svn_version:'Unknown'|variable_revision_number:10|show_window:True|notes:['Size-based QC of ISH object set 2 (Robust Background Thresholded Enhanced Speckles ISH color channel); removing ISH objects less than 10 pixels^2. ']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the objects to filter:ISHobjects2_Enhanced
+    Name the output objects:ISHobjects2_Enhanced_Filtered
+    Select the filtering mode:Measurements
+    Select the filtering method:Limits
+    Select the objects that contain the filtered objects:None
+    Select the location of the rules or classifier file:Elsewhere...|
+    Rules or classifier file name:rules.txt
+    Class number:1
+    Measurement count:1
+    Additional object count:0
+    Assign overlapping child to:Both parents
+    Keep removed objects as a separate set?:No
+    Name the objects removed by the filter:RemovedObjects
+    Select the measurement to filter by:AreaShape_Area
+    Filter using a minimum measurement value?:Yes
+    Minimum value:10
+    Filter using a maximum measurement value?:No
+    Maximum value:1.0
+    Allow fuzzy feature matching?:No
+
+CombineObjects:[module_num:51|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Merges ISH object set 1 (declumped', ' median filter based objects) with ISH object set 2 (size QCd objects resulting from robust background thresholding of enhanced speckles ISH color channel). Resulting object set is ISHobjects']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select initial object set:ISHobjects2_Enhanced_Filtered
+    Select object set to combine:ISHobjects1_MedianDeclumped
+    Select how to handle overlapping objects:Merge
+    Name the combined object set:ISHobjects
+
+CombineObjects:[module_num:52|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Merges "ISHobjects" set with ISH signal objects that were mis-identified as nuclei and isolated from prior Nuclei segmentation QC. Resulting object set is ISHobjectsCombined.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select initial object set:ISHobjects
+    Select object set to combine:ISHsingledotsQC
+    Select how to handle overlapping objects:Merge
+    Name the combined object set:ISHobjectsCombined
+
+ConvertObjectsToImage:[module_num:53|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Converts ISHobjectsCombined to a binary image']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input objects:ISHobjectsCombined
+    Name the output image:ISHThreshold
+    Select the color format:Binary (black & white)
+    Select the colormap:Default
+
+DilateObjects:[module_num:54|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Slight size dilation of previously identified Exclusion Objects, to be used for QC of ISH objects']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input object:ExclusionColorQCfinal
+    Name the output object:ExclusionObjectsQCDilate
+    Structuring element:disk,4
+
+OverlayOutlines:[module_num:55|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Display outlines on a blank image?:No
+    Select image on which to display outlines:Rawdata
+    Name the output image:Outlines_NucleiDilatedFinal
+    Outline display mode:Color
+    Select method to determine brightness of outlines:Max of image
+    How to outline:Thick
+    Select outline color:blue
+    Select objects to display:NucleiDilatedFinal
+    Select outline color:white
+    Select objects to display:ExclusionObjectsQCDilate
+    Select outline color:red
+    Select objects to display:ISHobjectsCombined
+
+MaskObjects:[module_num:56|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['First, artifact exclusion-based QC of the ISH object set using the dilated Exclusion Objects. ISH signals within dilated exclusion objects are removed']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select objects to be masked:ISHobjectsCombined
+    Name the masked objects:ISHobjectsQC1
+    Mask using a region defined by other objects or by binary image?:Objects
+    Select the masking object:ExclusionObjectsQCDilate
+    Select the masking image:None
+    Handling of objects that are partially masked:Keep overlapping region
+    Fraction of object that must overlap:0.5
+    Numbering of resulting objects:Renumber
+    Invert the mask?:Yes
+
+MeasureObjectSizeShape:[module_num:57|svn_version:'Unknown'|variable_revision_number:3|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select object sets to measure:ISHobjectsQC1
+    Calculate the Zernike features?:No
+    Calculate the advanced features?:No
+
+OverlayOutlines:[module_num:58|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Display outlines on a blank image?:No
+    Select image on which to display outlines:ISHThreshold
+    Name the output image:Outlines_ISHobjectsQC1
+    Outline display mode:Color
+    Select method to determine brightness of outlines:Max of image
+    How to outline:Inner
+    Select outline color:Red
+    Select objects to display:ISHobjectsQC1
+
+DisplayDataOnImage:[module_num:59|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:ISHobjectsQC1
+    Measurement to display:AreaShape_Area
+    Select the image on which to display the measurements:ISHThreshold
+    Text color:red
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:2
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:bold
+
+FilterObjects:[module_num:60|svn_version:'Unknown'|variable_revision_number:10|show_window:True|notes:['Second, size-based QC of the ISH object set, less than 15 pixels^2 are removed']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the objects to filter:ISHobjectsQC1
+    Name the output objects:ISHobjectsQC2
+    Select the filtering mode:Measurements
+    Select the filtering method:Limits
+    Select the objects that contain the filtered objects:None
+    Select the location of the rules or classifier file:Elsewhere...|
+    Rules or classifier file name:rules.txt
+    Class number:1
+    Measurement count:1
+    Additional object count:0
+    Assign overlapping child to:Both parents
+    Keep removed objects as a separate set?:Yes
+    Name the objects removed by the filter:ISHobjectsSizeQC
+    Select the measurement to filter by:AreaShape_Area
+    Filter using a minimum measurement value?:Yes
+    Minimum value:15
+    Filter using a maximum measurement value?:No
+    Maximum value:10
+    Allow fuzzy feature matching?:No
+
+OverlayOutlines:[module_num:61|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Display outlines on a blank image?:No
+    Select image on which to display outlines:ExclusionThreshold
+    Name the output image:OrigOverlay
+    Outline display mode:Color
+    Select method to determine brightness of outlines:Max of image
+    How to outline:Thick
+    Select outline color:Red
+    Select objects to display:ISHobjectsQC2
+    Select outline color:yellow
+    Select objects to display:ExclusionThresholdObjectsQC1
+
+MaskObjects:[module_num:62|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['Third, artifact exclusion-based QC of the ISH object set using the thresholded (non-dilated) Exclusion Objects.  ISH signals contacting exclusion objects are removed']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:True]
+    Select objects to be masked:ISHobjectsQC2
+    Name the masked objects:ISHobjectsQC3
+    Mask using a region defined by other objects or by binary image?:Objects
+    Select the masking object:ExclusionThresholdObjectsQC1
+    Select the masking image:ExclusionThreshold
+    Handling of objects that are partially masked:Remove
+    Fraction of object that must overlap:0.1
+    Numbering of resulting objects:Renumber
+    Invert the mask?:Yes
+
+RescaleIntensity:[module_num:63|svn_version:'Unknown'|variable_revision_number:3|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:RedISH
+    Name the output image:RedISHrescaleintensity
+    Rescaling method:Stretch each image to use the full intensity range
+    Method to calculate the minimum intensity:Custom
+    Method to calculate the maximum intensity:Custom
+    Lower intensity limit for the input image:0.0
+    Upper intensity limit for the input image:1.0
+    Intensity range for the input image:0.0,1.0
+    Intensity range for the output image:0.0,1.0
+    Select image to match in maximum intensity:None
+    Divisor value:1.0
+    Divisor measurement:None
+
+RescaleIntensity:[module_num:64|svn_version:'Unknown'|variable_revision_number:3|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:ISHMedianFilter
+    Name the output image:ISHMedianFilterRescaleIntensity
+    Rescaling method:Stretch each image to use the full intensity range
+    Method to calculate the minimum intensity:Custom
+    Method to calculate the maximum intensity:Custom
+    Lower intensity limit for the input image:0.0
+    Upper intensity limit for the input image:1.0
+    Intensity range for the input image:0.0,1.0
+    Intensity range for the output image:0.0,1.0
+    Select image to match in maximum intensity:None
+    Divisor value:1.0
+    Divisor measurement:None
+
+MeasureObjectIntensity:[module_num:65|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select images to measure:Hematoxylin, HematoxylinReducedNoise, ISHEnhanced, ISHReduceNoise, RedISH, RedISHrescaleintensity
+    Select objects to measure:ISHobjectsQC3
+
+CalculateMath:[module_num:66|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['From ISHObjectsQC3, Calculates a ratio of ISH integrated intensity to Hematoxylin integrated intensity within ISH objects, for downstream QC']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Name the output measurement:ISHobject_PercentHematox
+    Operation:Divide
+    Select the numerator measurement type:Object
+    Select the numerator objects:ISHobjectsQC3
+    Select the numerator measurement:Intensity_IntegratedIntensity_RedISHrescaleintensity
+    Multiply the above operand by:1.0
+    Raise the power of above operand by:1.0
+    Select the denominator measurement type:Object
+    Select the denominator objects:ISHobjectsQC3
+    Select the denominator measurement:Intensity_IntegratedIntensity_Hematoxylin
+    Multiply the above operand by:1.0
+    Raise the power of above operand by:1.0
+    Take log10 of result?:No
+    Multiply the result by:1.0
+    Raise the power of result by:1.0
+    Add to the result:0.0
+    How should the output value be rounded?:Not rounded
+    Enter how many decimal places the value should be rounded to:0
+    Constrain the result to a lower bound?:No
+    Enter the lower bound:0.0
+    Constrain the result to an upper bound?:No
+    Enter the upper bound:1.0
+
+OverlayOutlines:[module_num:67|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Display outlines on a blank image?:No
+    Select image on which to display outlines:Rawdata
+    Name the output image:Outlines_ISHobjectsQC3
+    Outline display mode:Color
+    Select method to determine brightness of outlines:Max of image
+    How to outline:Thick
+    Select outline color:Red
+    Select objects to display:ISHobjectsQC3
+
+DisplayDataOnImage:[module_num:68|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:ISHobjectsQC3
+    Measurement to display:Intensity_IntegratedIntensity_RedISHrescaleintensity
+    Select the image on which to display the measurements:Outlines_ISHobjectsQC3
+    Text color:white
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:2
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:normal
+
+DisplayDataOnImage:[module_num:69|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:ISHobjectsQC3
+    Measurement to display:Math_ISHobject_PercentHematox
+    Select the image on which to display the measurements:Outlines_ISHobjectsQC3
+    Text color:white
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:2
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:normal
+
+DisplayDataOnImage:[module_num:70|svn_version:'Unknown'|variable_revision_number:6|show_window:True|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:ISHobjectsQC3
+    Measurement to display:Intensity_MaxIntensity_RedISHrescaleintensity
+    Select the image on which to display the measurements:Outlines_ISHobjectsQC3
+    Text color:white
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:2
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:normal
+
+FilterObjects:[module_num:71|svn_version:'Unknown'|variable_revision_number:10|show_window:True|notes:['Fourth, intensity-based QC of the ISH object set, must have strong maxintensity and at least 0.3 ratio of ISH:hematoxylin integrated intensity. Purpose is to remove ISH false-positive signals that result from spectral overlap of hematoxylin & ISH red signal']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:True]
+    Select the objects to filter:ISHobjectsQC3
+    Name the output objects:ISHobjectsQC4
+    Select the filtering mode:Measurements
+    Select the filtering method:Limits
+    Select the objects that contain the filtered objects:None
+    Select the location of the rules or classifier file:Elsewhere...|
+    Rules or classifier file name:rules.txt
+    Class number:1
+    Measurement count:3
+    Additional object count:0
+    Assign overlapping child to:Both parents
+    Keep removed objects as a separate set?:Yes
+    Name the objects removed by the filter:ISHobjectsIntensityQC
+    Select the measurement to filter by:Intensity_MaxIntensity_RedISHrescaleintensity
+    Filter using a minimum measurement value?:Yes
+    Minimum value:0.3
+    Filter using a maximum measurement value?:No
+    Maximum value:10
+    Select the measurement to filter by:Math_ISHobject_PercentHematox
+    Filter using a minimum measurement value?:Yes
+    Minimum value:0.3
+    Filter using a maximum measurement value?:No
+    Maximum value:1.0
+    Select the measurement to filter by:Intensity_IntegratedIntensity_RedISHrescaleintensity
+    Filter using a minimum measurement value?:Yes
+    Minimum value:10
+    Filter using a maximum measurement value?:No
+    Maximum value:1.0
+    Allow fuzzy feature matching?:No
+
+MaskObjects:[module_num:72|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['Initial set of ISH-positive nuclei, by masking using the ISHobjectsQC4 object set']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select objects to be masked:NucleiDilatedFinal
+    Name the masked objects:NucleiPositiveISHinitial
+    Mask using a region defined by other objects or by binary image?:Objects
+    Select the masking object:ISHobjectsQC4
+    Select the masking image:None
+    Handling of objects that are partially masked:Keep
+    Fraction of object that must overlap:0.5
+    Numbering of resulting objects:Renumber
+    Invert the mask?:No
+
+MaskObjects:[module_num:73|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['Initial set of nuclear-localized ISH signals, by masking using the Initial ISH-positive nuclei object set']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select objects to be masked:ISHobjectsQC4
+    Name the masked objects:ISHObjectsNuclearInitial
+    Mask using a region defined by other objects or by binary image?:Objects
+    Select the masking object:NucleiPositiveISHinitial
+    Select the masking image:None
+    Handling of objects that are partially masked:Keep
+    Fraction of object that must overlap:0.5
+    Numbering of resulting objects:Renumber
+    Invert the mask?:No
+
+MeasureObjectIntensity:[module_num:74|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select images to measure:Hematoxylin, HematoxylinReducedNoise, ISHEnhanced, ISHMedianFilterRescaleIntensity, RedISHrescaleintensity
+    Select objects to measure:ISHObjectsNuclearInitial
+
+CalculateMath:[module_num:75|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['Using the initial set of nuclear-localized ISH objects, Calculates a ratio of ISH integrated intensity to Hematoxylin integrated intensity within ISH objects, for downstream QC']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:True]
+    Name the output measurement:ISHobjectNuclearInitial_PercentHematox
+    Operation:Divide
+    Select the numerator measurement type:Object
+    Select the numerator objects:ISHObjectsNuclearInitial
+    Select the numerator measurement:Intensity_IntegratedIntensity_RedISHrescaleintensity
+    Multiply the above operand by:1.0
+    Raise the power of above operand by:1.0
+    Select the denominator measurement type:Object
+    Select the denominator objects:ISHObjectsNuclearInitial
+    Select the denominator measurement:Intensity_IntegratedIntensity_Hematoxylin
+    Multiply the above operand by:1.0
+    Raise the power of above operand by:1.0
+    Take log10 of result?:No
+    Multiply the result by:1.0
+    Raise the power of result by:1.0
+    Add to the result:0.0
+    How should the output value be rounded?:Not rounded
+    Enter how many decimal places the value should be rounded to:0
+    Constrain the result to a lower bound?:No
+    Enter the lower bound:0.0
+    Constrain the result to an upper bound?:No
+    Enter the upper bound:1.0
+
+OverlayOutlines:[module_num:76|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Display outlines on a blank image?:No
+    Select image on which to display outlines:Rawdata
+    Name the output image:Outlines_PositiveNucleiInitial
+    Outline display mode:Color
+    Select method to determine brightness of outlines:Max of image
+    How to outline:Thick
+    Select outline color:Red
+    Select objects to display:ISHObjectsNuclearInitial
+    Select outline color:blue
+    Select objects to display:NucleiPositiveISHinitial
+
+DisplayDataOnImage:[module_num:77|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:ISHObjectsNuclearInitial
+    Measurement to display:Math_ISHobjectNuclearInitial_PercentHematox
+    Select the image on which to display the measurements:Outlines_PositiveNucleiInitial
+    Text color:white
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:2
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:bold
+
+FilterObjects:[module_num:78|svn_version:'Unknown'|variable_revision_number:10|show_window:True|notes:[' intensity-based QC of the initial nuclear-localized ISH object set, must have between 0.3 - 1.5 ratio of ISH:hematoxylin integrated intensity. Purpose is to remove ISH false-positive signals that result from spectral overlap of hematoxylin & ISH red signal. Signals above 1.5 ratio are likely not overlapping with hematoxylin, and thus, non-nuclear. ']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the objects to filter:ISHObjectsNuclearInitial
+    Name the output objects:ISHObjectsNuclearQC1
+    Select the filtering mode:Measurements
+    Select the filtering method:Limits
+    Select the objects that contain the filtered objects:None
+    Select the location of the rules or classifier file:Elsewhere...|
+    Rules or classifier file name:rules.txt
+    Class number:1
+    Measurement count:1
+    Additional object count:0
+    Assign overlapping child to:Both parents
+    Keep removed objects as a separate set?:Yes
+    Name the objects removed by the filter:ISHObjectsNuclearQC1removed
+    Select the measurement to filter by:Math_ISHobjectNuclearInitial_PercentHematox
+    Filter using a minimum measurement value?:Yes
+    Minimum value:0.5
+    Filter using a maximum measurement value?:Yes
+    Maximum value:1.5
+    Allow fuzzy feature matching?:No
+
+MaskObjects:[module_num:79|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['QC of the ISH-positive Nuclei object set removing false-positive nuclei']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select objects to be masked:NucleiPositiveISHinitial
+    Name the masked objects:NucleiPositiveISH
+    Mask using a region defined by other objects or by binary image?:Objects
+    Select the masking object:ISHObjectsNuclearQC1
+    Select the masking image:None
+    Handling of objects that are partially masked:Keep
+    Fraction of object that must overlap:0.5
+    Numbering of resulting objects:Renumber
+    Invert the mask?:No
+
+MaskObjects:[module_num:80|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['Isolates the false-positive Nuclei from the direct previous step']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select objects to be masked:NucleiPositiveISHinitial
+    Name the masked objects:NucleiPositiveISHremovedQC
+    Mask using a region defined by other objects or by binary image?:Objects
+    Select the masking object:ISHObjectsNuclearQC1
+    Select the masking image:None
+    Handling of objects that are partially masked:Remove
+    Fraction of object that must overlap:0.5
+    Numbering of resulting objects:Renumber
+    Invert the mask?:Yes
+
+FilterObjects:[module_num:81|svn_version:'Unknown'|variable_revision_number:10|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Select the objects to filter:NucleiPositiveISHinitial
+    Name the output objects:NucleiPositiveISH
+    Select the filtering mode:Measurements
+    Select the filtering method:Limits
+    Select the objects that contain the filtered objects:None
+    Select the location of the rules or classifier file:Elsewhere...|
+    Rules or classifier file name:rules.txt
+    Class number:1
+    Measurement count:1
+    Additional object count:0
+    Assign overlapping child to:Both parents
+    Keep removed objects as a separate set?:No
+    Name the objects removed by the filter:RemovedObjects
+    Select the measurement to filter by:AreaShape_Area
+    Filter using a minimum measurement value?:Yes
+    Minimum value:0.0
+    Filter using a maximum measurement value?:Yes
+    Maximum value:1.0
+    Allow fuzzy feature matching?:No
+
+OverlayOutlines:[module_num:82|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Display outlines on a blank image?:No
+    Select image on which to display outlines:Rawdata
+    Name the output image:OutlinesNucleiPositiveISHNonQC
+    Outline display mode:Color
+    Select method to determine brightness of outlines:Max of image
+    How to outline:Thick
+    Select outline color:red
+    Select objects to display:NucleiPositiveISH
+
+MaskObjects:[module_num:83|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['Identification of inital ISH-negative nuclei, masking total nuclei by the ISH-positive nuclei. ']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select objects to be masked:NucleiDilatedFinal
+    Name the masked objects:NucleiNegativeISHinitial
+    Mask using a region defined by other objects or by binary image?:Objects
+    Select the masking object:NucleiPositiveISH
+    Select the masking image:None
+    Handling of objects that are partially masked:Keep
+    Fraction of object that must overlap:0.5
+    Numbering of resulting objects:Renumber
+    Invert the mask?:Yes
+
+CombineObjects:[module_num:84|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Merges initial ISH-negative nuclei with false-positive nuclei removed in previous QC']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select initial object set:NucleiNegativeISHinitial
+    Select object set to combine:NucleiPositiveISHremovedQC
+    Select how to handle overlapping objects:Merge
+    Name the combined object set:NucleiNegativeISH
+
+MeasureObjectIntensity:[module_num:85|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select images to measure:Hematoxylin, HematoxylinReducedNoise, ISHEnhanced, ISHMedianFilter, ISHMedianFilterRescaleIntensity, ISHReduceNoise, ISHThreshold, RedISH, RedISHrescaleintensity
+    Select objects to measure:ISHobjectsQC4, NucleiPositiveISH
+
+ConvertObjectsToImage:[module_num:86|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input objects:NucleiPositiveISH
+    Name the output image:NucleiPositiveISHBinary
+    Select the color format:Binary (black & white)
+    Select the colormap:Default
+
+MeasureColocalization:[module_num:87|svn_version:'Unknown'|variable_revision_number:5|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select images to measure:Hematoxylin, ISHThreshold
+    Set threshold as percentage of maximum intensity for the images:15.0
+    Select where to measure correlation:Within objects
+    Select objects to measure:ExclusionColorQC1, NucleiPositiveISH
+    Run all metrics?:Yes
+    Calculate correlation and slope metrics?:Yes
+    Calculate the Manders coefficients?:Yes
+    Calculate the Rank Weighted Colocalization coefficients?:Yes
+    Calculate the Overlap coefficients?:Yes
+    Calculate the Manders coefficients using Costes auto threshold?:Yes
+    Method for Costes thresholding:Faster
+
+DisplayDataOnImage:[module_num:88|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:NucleiPositiveISH
+    Measurement to display:Correlation_Correlation_Hematoxylin_ISHThreshold
+    Select the image on which to display the measurements:OutlinesNucleiPositiveISHNonQC
+    Text color:red
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:2
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:normal
+
+CalculateMath:[module_num:89|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['Using the ISH-positive nuclei object set, Calculates a ratio of ISH max intensity to Hematoxylin max intensity within nuclei, for downstream QC']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Name the output measurement:Math_RedpercentHematox
+    Operation:Divide
+    Select the numerator measurement type:Object
+    Select the numerator objects:NucleiPositiveISH
+    Select the numerator measurement:Intensity_MaxIntensity_RedISHrescaleintensity
+    Multiply the above operand by:1.0
+    Raise the power of above operand by:1.0
+    Select the denominator measurement type:Object
+    Select the denominator objects:NucleiPositiveISH
+    Select the denominator measurement:Intensity_MaxIntensity_Hematoxylin
+    Multiply the above operand by:1.0
+    Raise the power of above operand by:1.0
+    Take log10 of result?:No
+    Multiply the result by:1.0
+    Raise the power of result by:1.0
+    Add to the result:0.0
+    How should the output value be rounded?:Not rounded
+    Enter how many decimal places the value should be rounded to:0
+    Constrain the result to a lower bound?:No
+    Enter the lower bound:0.0
+    Constrain the result to an upper bound?:No
+    Enter the upper bound:1.0
+
+DisplayDataOnImage:[module_num:90|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:NucleiPositiveISH
+    Measurement to display:Math_Math_RedpercentHematox
+    Select the image on which to display the measurements:OutlinesNucleiPositiveISHNonQC
+    Text color:white
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:2
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:normal
+
+DisplayDataOnImage:[module_num:91|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:NucleiPositiveISH
+    Measurement to display:Intensity_MeanIntensity_RedISHrescaleintensity
+    Select the image on which to display the measurements:OutlinesNucleiPositiveISHNonQC
+    Text color:white
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:2
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:normal
+
+DisplayDataOnImage:[module_num:92|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:NucleiPositiveISH
+    Measurement to display:Intensity_MaxIntensity_RedISHrescaleintensity
+    Select the image on which to display the measurements:OutlinesNucleiPositiveISHNonQC
+    Text color:red
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:2
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:normal
+
+DisplayDataOnImage:[module_num:93|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display object or image measurements?:Object
+    Select the input objects:NucleiPositiveISH
+    Measurement to display:Intensity_IntegratedIntensity_RedISHrescaleintensity
+    Select the image on which to display the measurements:OutlinesNucleiPositiveISHNonQC
+    Text color:red
+    Name the output image that has the measurements displayed:DisplayImage
+    Font size (points):10
+    Number of decimals:02
+    Image elements to save:Image
+    Annotation offset (in pixels):0
+    Display mode:Text
+    Color map:Default
+    Display background image?:Yes
+    Color map scale:Use this image's measurement range
+    Color map range:0.0,1.0
+    Font:Arial
+    Use scientific notation?:No
+    Font weight:normal
+
+FilterObjects:[module_num:94|svn_version:'Unknown'|variable_revision_number:10|show_window:True|notes:['Final QC of ISH-positive nuclei, must have max intensity of ISH signal > 0.3; must have >0.5 max intensity ratio of ISH:Hematoxlin']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:True]
+    Select the objects to filter:NucleiPositiveISH
+    Name the output objects:NucleiPosQCfinal
+    Select the filtering mode:Measurements
+    Select the filtering method:Limits
+    Select the objects that contain the filtered objects:None
+    Select the location of the rules or classifier file:Elsewhere...|
+    Rules or classifier file name:rules.txt
+    Class number:1
+    Measurement count:2
+    Additional object count:0
+    Assign overlapping child to:Both parents
+    Keep removed objects as a separate set?:Yes
+    Name the objects removed by the filter:NucleiPosQCremoved
+    Select the measurement to filter by:Intensity_MaxIntensity_RedISHrescaleintensity
+    Filter using a minimum measurement value?:Yes
+    Minimum value:0.3
+    Filter using a maximum measurement value?:No
+    Maximum value:1.0
+    Select the measurement to filter by:Math_Math_RedpercentHematox
+    Filter using a minimum measurement value?:Yes
+    Minimum value:0.5
+    Filter using a maximum measurement value?:No
+    Maximum value:1.0
+    Allow fuzzy feature matching?:No
+
+CombineObjects:[module_num:95|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Combines ISH-negative Nuclei with false-positive Nuclei removed in the final ISH-positive nuclei QC']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select initial object set:NucleiNegativeISH
+    Select object set to combine:NucleiPosQCremoved
+    Select how to handle overlapping objects:Merge
+    Name the combined object set:NucleiNegQCFinal
+
+CombineObjects:[module_num:96|svn_version:'Unknown'|variable_revision_number:1|show_window:True|notes:['Combines ISH-negative Nuclei with final ISH-positive nuclei for a final total nuclei objects set']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select initial object set:NucleiPosQCfinal
+    Select object set to combine:NucleiNegQCFinal
+    Select how to handle overlapping objects:Merge
+    Name the combined object set:NucleiTotalQCFinal
+
+OverlayOutlines:[module_num:97|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:False|wants_pause:False]
+    Display outlines on a blank image?:No
+    Select image on which to display outlines:Rawdata
+    Name the output image:OutlinesNucleiPosFinal
+    Outline display mode:Color
+    Select method to determine brightness of outlines:Max of image
+    How to outline:Thick
+    Select outline color:yellow
+    Select objects to display:NucleiPosQCfinal
+
+MaskObjects:[module_num:98|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['Masks ISHobjectsQC4 using final ISH-negative nuclei object set to remove false-positive nuclear ISH signals']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:True]
+    Select objects to be masked:ISHobjectsQC4
+    Name the masked objects:ISHobjectsQCfinal
+    Mask using a region defined by other objects or by binary image?:Objects
+    Select the masking object:NucleiNegQCFinal
+    Select the masking image:None
+    Handling of objects that are partially masked:Remove
+    Fraction of object that must overlap:0.5
+    Numbering of resulting objects:Renumber
+    Invert the mask?:Yes
+
+MaskObjects:[module_num:99|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['Masks final QC ISH object set by final ISH-Positive Nuclei in order to obtain a set of nuclear-localized ISH signals (enclosed within nuclei)']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select objects to be masked:ISHobjectsQCfinal
+    Name the masked objects:ISHobjectsNuclearFinal
+    Mask using a region defined by other objects or by binary image?:Objects
+    Select the masking object:NucleiPosQCfinal
+    Select the masking image:None
+    Handling of objects that are partially masked:Keep
+    Fraction of object that must overlap:0.5
+    Numbering of resulting objects:Renumber
+    Invert the mask?:No
+
+MaskObjects:[module_num:100|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['Inverse masks all ISH Objects by ISH-positive nuclei to get final object set of non-nuclear ISH signals']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select objects to be masked:ISHobjectsQCfinal
+    Name the masked objects:ISHobjectsNonNuclearFinal
+    Mask using a region defined by other objects or by binary image?:Objects
+    Select the masking object:NucleiPosQCfinal
+    Select the masking image:None
+    Handling of objects that are partially masked:Remove
+    Fraction of object that must overlap:0.5
+    Numbering of resulting objects:Renumber
+    Invert the mask?:Yes
+
+RelateObjects:[module_num:101|svn_version:'Unknown'|variable_revision_number:5|show_window:True|notes:['Relates object set of nuclear-localized ISH objects to their parental ISH-positive nuclei objects']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Parent objects:NucleiPosQCfinal
+    Child objects:ISHobjectsNuclearFinal
+    Calculate child-parent distances?:None
+    Calculate per-parent means for all child measurements?:Yes
+    Calculate distances to other parents?:No
+    Do you want to save the children with parents as a new object set?:No
+    Name the output object:RelateObjects
+    Parent name:None
+
+MeasureObjectIntensity:[module_num:102|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select images to measure:ISHMedianFilterRescaleIntensity, RedISHrescaleintensity
+    Select objects to measure:ISHobjectsNonNuclearFinal, ISHobjectsNuclearFinal, NucleiNegQCFinal, NucleiPosQCfinal
+
+MeasureObjectSizeShape:[module_num:103|svn_version:'Unknown'|variable_revision_number:3|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select object sets to measure:ISHobjectsNonNuclearFinal, ISHobjectsNuclearFinal, NucleiNegQCFinal, NucleiPosQCfinal
+    Calculate the Zernike features?:No
+    Calculate the advanced features?:No
+
+ConvertObjectsToImage:[module_num:104|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input objects:ISHobjectsQCfinal
+    Name the output image:ISHobjectsFinal_binary
+    Select the color format:Binary (black & white)
+    Select the colormap:Default
+
+ConvertObjectsToImage:[module_num:105|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input objects:NucleiPosQCfinal
+    Name the output image:NucleiPositiveFinal_binary
+    Select the color format:Binary (black & white)
+    Select the colormap:Default
+
+ConvertObjectsToImage:[module_num:106|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input objects:NucleiNegQCFinal
+    Name the output image:NucleiNegativeFinal_binary
+    Select the color format:Binary (black & white)
+    Select the colormap:Default
+
+ConvertObjectsToImage:[module_num:107|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input objects:ISHobjectsNuclearFinal
+    Name the output image:ISHobjectsNuclearFinal_binary
+    Select the color format:Binary (black & white)
+    Select the colormap:Default
+
+ConvertObjectsToImage:[module_num:108|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input objects:ISHobjectsNonNuclearFinal
+    Name the output image:ISHobjectsNonNuclearFinal_binary
+    Select the color format:Binary (black & white)
+    Select the colormap:Default
+
+ConvertObjectsToImage:[module_num:109|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input objects:NucleiDilatedFinal
+    Name the output image:NucleiAllFinal_binary
+    Select the color format:Binary (black & white)
+    Select the colormap:Default
+
+GrayToColor:[module_num:110|svn_version:'Unknown'|variable_revision_number:4|show_window:True|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select a color scheme:RGB
+    Rescale intensity:No
+    Select the image to be colored red:ISHobjectsFinal_binary
+    Select the image to be colored green:Leave this black
+    Select the image to be colored blue:NucleiAllFinal_binary
+    Name the output image:ColorImage_AllNuclei_AllISH
+    Relative weight for the red image:1.0
+    Relative weight for the green image:1.0
+    Relative weight for the blue image:1.0
+    Select the image to be colored cyan:Leave this black
+    Select the image to be colored magenta:Leave this black
+    Select the image to be colored yellow:Leave this black
+    Select the image that determines brightness:Leave this black
+    Relative weight for the cyan image:1.0
+    Relative weight for the magenta image:1.0
+    Relative weight for the yellow image:1.0
+    Relative weight for the brightness image:1.0
+    Hidden:2
+    Image name:ISHobjectsFinal_binary
+    Color:#ff0000
+    Weight:1.0
+    Image name:NucleiPositiveFinal_binary
+    Color:#00ff00
+    Weight:1.0
+
+SaveImages:[module_num:111|svn_version:'Unknown'|variable_revision_number:16|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the type of image to save:Image
+    Select the image to save:ColorImage_AllNuclei_AllISH
+    Select method for constructing file names:From image filename
+    Select image name for file prefix:Rawdata
+    Enter single file name:OrigBlue
+    Number of digits:4
+    Append a suffix to the image file name?:Yes
+    Text to append to the image name:_Cartoon_AllNuclei_AllISH
+    Saved file format:tiff
+    Output file location:Default Output Folder|
+    Image bit depth:8-bit integer
+    Overwrite existing files without warning?:Yes
+    When to save:Every cycle
+    Record the file and path information to the saved image?:No
+    Create subfolders in the output folder?:No
+    Base image folder:Elsewhere...|
+    How to save the series:T (Time)
+    Save with lossless compression?:Yes
+
+OverlayOutlines:[module_num:112|svn_version:'Unknown'|variable_revision_number:4|show_window:True|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Display outlines on a blank image?:No
+    Select image on which to display outlines:ColorImage_AllNuclei_AllISH
+    Name the output image:ColorImage_PosNeg_ISH
+    Outline display mode:Color
+    Select method to determine brightness of outlines:Max of image
+    How to outline:Thick
+    Select outline color:red
+    Select objects to display:NucleiPosQCfinal
+    Select outline color:#80FFFF
+    Select objects to display:NucleiNegQCFinal
+
+SaveImages:[module_num:113|svn_version:'Unknown'|variable_revision_number:16|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the type of image to save:Image
+    Select the image to save:ColorImage_PosNeg_ISH
+    Select method for constructing file names:From image filename
+    Select image name for file prefix:Rawdata
+    Enter single file name:OrigBlue
+    Number of digits:4
+    Append a suffix to the image file name?:Yes
+    Text to append to the image name:_Cartoon_PosNegOutlines_ISH
+    Saved file format:tiff
+    Output file location:Default Output Folder|
+    Image bit depth:8-bit integer
+    Overwrite existing files without warning?:Yes
+    When to save:Every cycle
+    Record the file and path information to the saved image?:No
+    Create subfolders in the output folder?:No
+    Base image folder:Elsewhere...|
+    How to save the series:T (Time)
+    Save with lossless compression?:Yes
+
+CalculateMath:[module_num:114|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['Calculates final (%) ISH-positive Nuclei']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:True]
+    Name the output measurement:PercentPosNuclei
+    Operation:Divide
+    Select the numerator measurement type:Image
+    Select the numerator objects:NucleiPosQCfinal
+    Select the numerator measurement:Count_NucleiPosQCfinal
+    Multiply the above operand by:1.0
+    Raise the power of above operand by:1.0
+    Select the denominator measurement type:Image
+    Select the denominator objects:None
+    Select the denominator measurement:Count_NucleiTotalQCFinal
+    Multiply the above operand by:1.0
+    Raise the power of above operand by:1.0
+    Take log10 of result?:No
+    Multiply the result by:1.0
+    Raise the power of result by:1.0
+    Add to the result:0.0
+    How should the output value be rounded?:Not rounded
+    Enter how many decimal places the value should be rounded to:0
+    Constrain the result to a lower bound?:No
+    Enter the lower bound:0.0
+    Constrain the result to an upper bound?:No
+    Enter the upper bound:1.0
+
+CalculateMath:[module_num:115|svn_version:'Unknown'|variable_revision_number:3|show_window:True|notes:['Calculates final (%) Nuclear-localized ISH signals']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Name the output measurement:PercentNuclearISH
+    Operation:Divide
+    Select the numerator measurement type:Image
+    Select the numerator objects:NucleiPosQCfinal
+    Select the numerator measurement:Count_ISHobjectsNuclearFinal
+    Multiply the above operand by:1.0
+    Raise the power of above operand by:1.0
+    Select the denominator measurement type:Image
+    Select the denominator objects:None
+    Select the denominator measurement:Count_ISHobjectsQCfinal
+    Multiply the above operand by:1.0
+    Raise the power of above operand by:1.0
+    Take log10 of result?:No
+    Multiply the result by:1.0
+    Raise the power of result by:1.0
+    Add to the result:0.0
+    How should the output value be rounded?:Not rounded
+    Enter how many decimal places the value should be rounded to:0
+    Constrain the result to a lower bound?:No
+    Enter the lower bound:0.0
+    Constrain the result to an upper bound?:No
+    Enter the upper bound:1.0
+
+OverlayOutlines:[module_num:116|svn_version:'Unknown'|variable_revision_number:4|show_window:True|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Display outlines on a blank image?:No
+    Select image on which to display outlines:Rawdata
+    Name the output image:Outlines_All
+    Outline display mode:Color
+    Select method to determine brightness of outlines:Max of image
+    How to outline:Thick
+    Select outline color:red
+    Select objects to display:ISHobjectsQCfinal
+    Select outline color:blue
+    Select objects to display:NucleiNegQCFinal
+    Select outline color:yellow
+    Select objects to display:NucleiPosQCfinal
+    Select outline color:#4C4C4C
+    Select objects to display:ExclusionColorQCfinal
+
+SaveImages:[module_num:117|svn_version:'Unknown'|variable_revision_number:16|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the type of image to save:Image
+    Select the image to save:Outlines_All
+    Select method for constructing file names:From image filename
+    Select image name for file prefix:Rawdata
+    Enter single file name:OrigBlue
+    Number of digits:4
+    Append a suffix to the image file name?:Yes
+    Text to append to the image name:_Outlines_All
+    Saved file format:tiff
+    Output file location:Default Output Folder|
+    Image bit depth:8-bit integer
+    Overwrite existing files without warning?:Yes
+    When to save:Every cycle
+    Record the file and path information to the saved image?:No
+    Create subfolders in the output folder?:No
+    Base image folder:Elsewhere...|
+    How to save the series:T (Time)
+    Save with lossless compression?:Yes
+
+ExportToSpreadsheet:[module_num:118|svn_version:'Unknown'|variable_revision_number:13|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the column delimiter:Comma (",")
+    Add image metadata columns to your object data file?:Yes
+    Add image file and folder names to your object data file?:Yes
+    Select the measurements to export:Yes
+    Calculate the per-image mean values for object measurements?:Yes
+    Calculate the per-image median values for object measurements?:No
+    Calculate the per-image standard deviation values for object measurements?:Yes
+    Output file location:Default Output Folder|
+    Create a GenePattern GCT file?:No
+    Select source of sample row name:Metadata
+    Select the image to use as the identifier:None
+    Select the metadata to use as the identifier:None
+    Export all measurement types?:No
+    Press button to select measurements:Image|Count_NucleiPosQCfinal,Image|Count_NucleiTotalQCFinal,Image|Count_ISHobjectsNonNuclearFinal,Image|Count_ISHobjectsNuclearFinal,Image|Count_NucleiNegQCFinal,Image|Count_ISHobjectsQCfinal,Image|Metadata_Target,Image|Metadata_Subfolder,Image|Metadata_Magnification,Image|Metadata_OptionalSuffix,Image|Metadata_SampleID,Image|FileName_Rawdata,Image|Group_Number,Image|Group_Length,Image|Group_Index,Image|Math_PercentNuclearISH,Image|Math_PercentPosNuclei,NucleiNegQCFinal|AreaShape_MedianRadius,NucleiNegQCFinal|AreaShape_BoundingBoxMinimum_Y,NucleiNegQCFinal|AreaShape_BoundingBoxMinimum_X,NucleiNegQCFinal|AreaShape_MaximumRadius,NucleiNegQCFinal|AreaShape_MeanRadius,NucleiNegQCFinal|AreaShape_Extent,NucleiNegQCFinal|AreaShape_Solidity,NucleiNegQCFinal|AreaShape_BoundingBoxMaximum_Y,NucleiNegQCFinal|AreaShape_BoundingBoxMaximum_X,NucleiNegQCFinal|AreaShape_MinorAxisLength,NucleiNegQCFinal|AreaShape_Area,NucleiNegQCFinal|AreaShape_Center_Y,NucleiNegQCFinal|AreaShape_Center_X,NucleiNegQCFinal|AreaShape_Compactness,NucleiNegQCFinal|AreaShape_Eccentricity,NucleiNegQCFinal|AreaShape_FormFactor,NucleiNegQCFinal|AreaShape_EquivalentDiameter,NucleiNegQCFinal|AreaShape_BoundingBoxArea,NucleiNegQCFinal|AreaShape_ConvexArea,NucleiNegQCFinal|AreaShape_MinFeretDiameter,NucleiNegQCFinal|AreaShape_Orientation,NucleiNegQCFinal|AreaShape_MajorAxisLength,NucleiNegQCFinal|AreaShape_Perimeter,NucleiNegQCFinal|AreaShape_EulerNumber,NucleiNegQCFinal|AreaShape_MaxFeretDiameter,NucleiNegQCFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MaxIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MassDisplacement_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MeanIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MedianIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_StdIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MADIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Number_Object_Number,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MassDisplacement_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MedianIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MADIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMaximum_Y,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMaximum_X,ISHobjectsNonNuclearFinal|AreaShape_ConvexArea,ISHobjectsNonNuclearFinal|AreaShape_Orientation,ISHobjectsNonNuclearFinal|AreaShape_Perimeter,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMinimum_Y,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMinimum_X,ISHobjectsNonNuclearFinal|AreaShape_EulerNumber,ISHobjectsNonNuclearFinal|AreaShape_MaxFeretDiameter,ISHobjectsNonNuclearFinal|AreaShape_Extent,ISHobjectsNonNuclearFinal|AreaShape_MedianRadius,ISHobjectsNonNuclearFinal|AreaShape_FormFactor,ISHobjectsNonNuclearFinal|AreaShape_MajorAxisLength,ISHobjectsNonNuclearFinal|AreaShape_MinorAxisLength,ISHobjectsNonNuclearFinal|AreaShape_Area,ISHobjectsNonNuclearFinal|AreaShape_Center_X,ISHobjectsNonNuclearFinal|AreaShape_Center_Y,ISHobjectsNonNuclearFinal|AreaShape_Eccentricity,ISHobjectsNonNuclearFinal|AreaShape_MaximumRadius,ISHobjectsNonNuclearFinal|AreaShape_EquivalentDiameter,ISHobjectsNonNuclearFinal|AreaShape_Compactness,ISHobjectsNonNuclearFinal|AreaShape_MeanRadius,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxArea,ISHobjectsNonNuclearFinal|AreaShape_Solidity,ISHobjectsNonNuclearFinal|AreaShape_MinFeretDiameter,ISHobjectsNonNuclearFinal|Number_Object_Number,ISHobjectsNonNuclearFinal|Parent_ISHobjectsQCfinal,NucleiPosQCfinal|AreaShape_BoundingBoxMinimum_X,NucleiPosQCfinal|AreaShape_BoundingBoxMinimum_Y,NucleiPosQCfinal|AreaShape_ConvexArea,NucleiPosQCfinal|AreaShape_EulerNumber,NucleiPosQCfinal|AreaShape_MeanRadius,NucleiPosQCfinal|AreaShape_MajorAxisLength,NucleiPosQCfinal|AreaShape_MinorAxisLength,NucleiPosQCfinal|AreaShape_Center_Y,NucleiPosQCfinal|AreaShape_Center_X,NucleiPosQCfinal|AreaShape_MaximumRadius,NucleiPosQCfinal|AreaShape_Solidity,NucleiPosQCfinal|AreaShape_BoundingBoxArea,NucleiPosQCfinal|AreaShape_Eccentricity,NucleiPosQCfinal|AreaShape_MinFeretDiameter,NucleiPosQCfinal|AreaShape_Extent,NucleiPosQCfinal|AreaShape_FormFactor,NucleiPosQCfinal|AreaShape_BoundingBoxMaximum_Y,NucleiPosQCfinal|AreaShape_BoundingBoxMaximum_X,NucleiPosQCfinal|AreaShape_Orientation,NucleiPosQCfinal|AreaShape_Perimeter,NucleiPosQCfinal|AreaShape_Area,NucleiPosQCfinal|AreaShape_MaxFeretDiameter,NucleiPosQCfinal|AreaShape_Compactness,NucleiPosQCfinal|AreaShape_EquivalentDiameter,NucleiPosQCfinal|AreaShape_MedianRadius,NucleiPosQCfinal|Intensity_MADIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MedianIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MassDisplacement_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_StdIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MeanIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Location_Center_X,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Location_Center_Y,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Number_Object_Number,NucleiPosQCfinal|Children_ISHobjectsNuclearFinal_Count,NucleiPosQCfinal|Parent_NucleiPositiveISH,NucleiPosQCfinal|Number_Object_Number,ISHobjectsNuclearFinal|Parent_ISHobjectsQCfinal,ISHobjectsNuclearFinal|Parent_NucleiPosQCfinal,ISHobjectsNuclearFinal|AreaShape_FormFactor,ISHobjectsNuclearFinal|AreaShape_MaxFeretDiameter,ISHobjectsNuclearFinal|AreaShape_MajorAxisLength,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMaximum_X,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMaximum_Y,ISHobjectsNuclearFinal|AreaShape_Extent,ISHobjectsNuclearFinal|AreaShape_ConvexArea,ISHobjectsNuclearFinal|AreaShape_BoundingBoxArea,ISHobjectsNuclearFinal|AreaShape_EquivalentDiameter,ISHobjectsNuclearFinal|AreaShape_Center_Y,ISHobjectsNuclearFinal|AreaShape_Center_X,ISHobjectsNuclearFinal|AreaShape_Perimeter,ISHobjectsNuclearFinal|AreaShape_MedianRadius,ISHobjectsNuclearFinal|AreaShape_Solidity,ISHobjectsNuclearFinal|AreaShape_Orientation,ISHobjectsNuclearFinal|AreaShape_Compactness,ISHobjectsNuclearFinal|AreaShape_MinFeretDiameter,ISHobjectsNuclearFinal|AreaShape_MinorAxisLength,ISHobjectsNuclearFinal|AreaShape_Eccentricity,ISHobjectsNuclearFinal|AreaShape_EulerNumber,ISHobjectsNuclearFinal|AreaShape_MaximumRadius,ISHobjectsNuclearFinal|AreaShape_MeanRadius,ISHobjectsNuclearFinal|AreaShape_Area,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMinimum_Y,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMinimum_X,ISHobjectsNuclearFinal|Location_Center_Y,ISHobjectsNuclearFinal|Location_Center_X,ISHobjectsNuclearFinal|Intensity_StdIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MADIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MassDisplacement_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MedianIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Number_Object_Number
+    Representation of Nan/Inf:NaN
+    Add a prefix to file names?:Yes
+    Filename prefix:Results_
+    Overwrite existing files without warning?:Yes
+    Data to export:Image
+    Combine these object measurements with those of the previous object?:No
+    File name:DATA.csv
+    Use the object name for the file name?:Yes
+
+ExportToSpreadsheet:[module_num:119|svn_version:'Unknown'|variable_revision_number:13|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the column delimiter:Comma (",")
+    Add image metadata columns to your object data file?:Yes
+    Add image file and folder names to your object data file?:Yes
+    Select the measurements to export:Yes
+    Calculate the per-image mean values for object measurements?:Yes
+    Calculate the per-image median values for object measurements?:No
+    Calculate the per-image standard deviation values for object measurements?:Yes
+    Output file location:Default Output Folder|
+    Create a GenePattern GCT file?:No
+    Select source of sample row name:Metadata
+    Select the image to use as the identifier:None
+    Select the metadata to use as the identifier:None
+    Export all measurement types?:No
+    Press button to select measurements:Image|Count_NucleiPosQCfinal,Image|Count_NucleiTotalQCFinal,Image|Count_ISHobjectsNonNuclearFinal,Image|Count_ISHobjectsNuclearFinal,Image|Count_NucleiNegQCFinal,Image|Count_ISHobjectsQCfinal,Image|Metadata_Target,Image|Metadata_Subfolder,Image|Metadata_Magnification,Image|Metadata_OptionalSuffix,Image|Metadata_SampleID,Image|FileName_Rawdata,Image|Group_Number,Image|Group_Length,Image|Group_Index,Image|Math_PercentNuclearISH,Image|Math_PercentPosNuclei,NucleiNegQCFinal|AreaShape_MedianRadius,NucleiNegQCFinal|AreaShape_BoundingBoxMinimum_Y,NucleiNegQCFinal|AreaShape_BoundingBoxMinimum_X,NucleiNegQCFinal|AreaShape_MaximumRadius,NucleiNegQCFinal|AreaShape_MeanRadius,NucleiNegQCFinal|AreaShape_Extent,NucleiNegQCFinal|AreaShape_Solidity,NucleiNegQCFinal|AreaShape_BoundingBoxMaximum_Y,NucleiNegQCFinal|AreaShape_BoundingBoxMaximum_X,NucleiNegQCFinal|AreaShape_MinorAxisLength,NucleiNegQCFinal|AreaShape_Area,NucleiNegQCFinal|AreaShape_Center_Y,NucleiNegQCFinal|AreaShape_Center_X,NucleiNegQCFinal|AreaShape_Compactness,NucleiNegQCFinal|AreaShape_Eccentricity,NucleiNegQCFinal|AreaShape_FormFactor,NucleiNegQCFinal|AreaShape_EquivalentDiameter,NucleiNegQCFinal|AreaShape_BoundingBoxArea,NucleiNegQCFinal|AreaShape_ConvexArea,NucleiNegQCFinal|AreaShape_MinFeretDiameter,NucleiNegQCFinal|AreaShape_Orientation,NucleiNegQCFinal|AreaShape_MajorAxisLength,NucleiNegQCFinal|AreaShape_Perimeter,NucleiNegQCFinal|AreaShape_EulerNumber,NucleiNegQCFinal|AreaShape_MaxFeretDiameter,NucleiNegQCFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MaxIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MassDisplacement_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MeanIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MedianIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_StdIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MADIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Number_Object_Number,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MassDisplacement_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MedianIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MADIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMaximum_Y,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMaximum_X,ISHobjectsNonNuclearFinal|AreaShape_ConvexArea,ISHobjectsNonNuclearFinal|AreaShape_Orientation,ISHobjectsNonNuclearFinal|AreaShape_Perimeter,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMinimum_Y,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMinimum_X,ISHobjectsNonNuclearFinal|AreaShape_EulerNumber,ISHobjectsNonNuclearFinal|AreaShape_MaxFeretDiameter,ISHobjectsNonNuclearFinal|AreaShape_Extent,ISHobjectsNonNuclearFinal|AreaShape_MedianRadius,ISHobjectsNonNuclearFinal|AreaShape_FormFactor,ISHobjectsNonNuclearFinal|AreaShape_MajorAxisLength,ISHobjectsNonNuclearFinal|AreaShape_MinorAxisLength,ISHobjectsNonNuclearFinal|AreaShape_Area,ISHobjectsNonNuclearFinal|AreaShape_Center_X,ISHobjectsNonNuclearFinal|AreaShape_Center_Y,ISHobjectsNonNuclearFinal|AreaShape_Eccentricity,ISHobjectsNonNuclearFinal|AreaShape_MaximumRadius,ISHobjectsNonNuclearFinal|AreaShape_EquivalentDiameter,ISHobjectsNonNuclearFinal|AreaShape_Compactness,ISHobjectsNonNuclearFinal|AreaShape_MeanRadius,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxArea,ISHobjectsNonNuclearFinal|AreaShape_Solidity,ISHobjectsNonNuclearFinal|AreaShape_MinFeretDiameter,ISHobjectsNonNuclearFinal|Number_Object_Number,ISHobjectsNonNuclearFinal|Parent_ISHobjectsQCfinal,NucleiPosQCfinal|AreaShape_BoundingBoxMinimum_X,NucleiPosQCfinal|AreaShape_BoundingBoxMinimum_Y,NucleiPosQCfinal|AreaShape_ConvexArea,NucleiPosQCfinal|AreaShape_EulerNumber,NucleiPosQCfinal|AreaShape_MeanRadius,NucleiPosQCfinal|AreaShape_MajorAxisLength,NucleiPosQCfinal|AreaShape_MinorAxisLength,NucleiPosQCfinal|AreaShape_Center_Y,NucleiPosQCfinal|AreaShape_Center_X,NucleiPosQCfinal|AreaShape_MaximumRadius,NucleiPosQCfinal|AreaShape_Solidity,NucleiPosQCfinal|AreaShape_BoundingBoxArea,NucleiPosQCfinal|AreaShape_Eccentricity,NucleiPosQCfinal|AreaShape_MinFeretDiameter,NucleiPosQCfinal|AreaShape_Extent,NucleiPosQCfinal|AreaShape_FormFactor,NucleiPosQCfinal|AreaShape_BoundingBoxMaximum_Y,NucleiPosQCfinal|AreaShape_BoundingBoxMaximum_X,NucleiPosQCfinal|AreaShape_Orientation,NucleiPosQCfinal|AreaShape_Perimeter,NucleiPosQCfinal|AreaShape_Area,NucleiPosQCfinal|AreaShape_MaxFeretDiameter,NucleiPosQCfinal|AreaShape_Compactness,NucleiPosQCfinal|AreaShape_EquivalentDiameter,NucleiPosQCfinal|AreaShape_MedianRadius,NucleiPosQCfinal|Intensity_MADIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MedianIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MassDisplacement_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_StdIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MeanIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Location_Center_X,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Location_Center_Y,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Number_Object_Number,NucleiPosQCfinal|Children_ISHobjectsNuclearFinal_Count,NucleiPosQCfinal|Parent_NucleiPositiveISH,NucleiPosQCfinal|Number_Object_Number,ISHobjectsNuclearFinal|Parent_ISHobjectsQCfinal,ISHobjectsNuclearFinal|Parent_NucleiPosQCfinal,ISHobjectsNuclearFinal|AreaShape_FormFactor,ISHobjectsNuclearFinal|AreaShape_MaxFeretDiameter,ISHobjectsNuclearFinal|AreaShape_MajorAxisLength,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMaximum_X,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMaximum_Y,ISHobjectsNuclearFinal|AreaShape_Extent,ISHobjectsNuclearFinal|AreaShape_ConvexArea,ISHobjectsNuclearFinal|AreaShape_BoundingBoxArea,ISHobjectsNuclearFinal|AreaShape_EquivalentDiameter,ISHobjectsNuclearFinal|AreaShape_Center_Y,ISHobjectsNuclearFinal|AreaShape_Center_X,ISHobjectsNuclearFinal|AreaShape_Perimeter,ISHobjectsNuclearFinal|AreaShape_MedianRadius,ISHobjectsNuclearFinal|AreaShape_Solidity,ISHobjectsNuclearFinal|AreaShape_Orientation,ISHobjectsNuclearFinal|AreaShape_Compactness,ISHobjectsNuclearFinal|AreaShape_MinFeretDiameter,ISHobjectsNuclearFinal|AreaShape_MinorAxisLength,ISHobjectsNuclearFinal|AreaShape_Eccentricity,ISHobjectsNuclearFinal|AreaShape_EulerNumber,ISHobjectsNuclearFinal|AreaShape_MaximumRadius,ISHobjectsNuclearFinal|AreaShape_MeanRadius,ISHobjectsNuclearFinal|AreaShape_Area,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMinimum_Y,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMinimum_X,ISHobjectsNuclearFinal|Location_Center_Y,ISHobjectsNuclearFinal|Location_Center_X,ISHobjectsNuclearFinal|Intensity_StdIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MADIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MassDisplacement_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MedianIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Number_Object_Number
+    Representation of Nan/Inf:NaN
+    Add a prefix to file names?:Yes
+    Filename prefix:Results_
+    Overwrite existing files without warning?:Yes
+    Data to export:ISHobjectsNuclearFinal
+    Combine these object measurements with those of the previous object?:No
+    File name:DATA.csv
+    Use the object name for the file name?:Yes
+
+ExportToSpreadsheet:[module_num:120|svn_version:'Unknown'|variable_revision_number:13|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the column delimiter:Comma (",")
+    Add image metadata columns to your object data file?:Yes
+    Add image file and folder names to your object data file?:Yes
+    Select the measurements to export:Yes
+    Calculate the per-image mean values for object measurements?:Yes
+    Calculate the per-image median values for object measurements?:No
+    Calculate the per-image standard deviation values for object measurements?:Yes
+    Output file location:Default Output Folder|
+    Create a GenePattern GCT file?:No
+    Select source of sample row name:Metadata
+    Select the image to use as the identifier:None
+    Select the metadata to use as the identifier:None
+    Export all measurement types?:No
+    Press button to select measurements:Image|Count_NucleiPosQCfinal,Image|Count_NucleiTotalQCFinal,Image|Count_ISHobjectsNonNuclearFinal,Image|Count_ISHobjectsNuclearFinal,Image|Count_NucleiNegQCFinal,Image|Count_ISHobjectsQCfinal,Image|Metadata_Target,Image|Metadata_Subfolder,Image|Metadata_Magnification,Image|Metadata_OptionalSuffix,Image|Metadata_SampleID,Image|FileName_Rawdata,Image|Group_Number,Image|Group_Length,Image|Group_Index,Image|Math_PercentNuclearISH,Image|Math_PercentPosNuclei,NucleiNegQCFinal|AreaShape_MedianRadius,NucleiNegQCFinal|AreaShape_BoundingBoxMinimum_Y,NucleiNegQCFinal|AreaShape_BoundingBoxMinimum_X,NucleiNegQCFinal|AreaShape_MaximumRadius,NucleiNegQCFinal|AreaShape_MeanRadius,NucleiNegQCFinal|AreaShape_Extent,NucleiNegQCFinal|AreaShape_Solidity,NucleiNegQCFinal|AreaShape_BoundingBoxMaximum_Y,NucleiNegQCFinal|AreaShape_BoundingBoxMaximum_X,NucleiNegQCFinal|AreaShape_MinorAxisLength,NucleiNegQCFinal|AreaShape_Area,NucleiNegQCFinal|AreaShape_Center_Y,NucleiNegQCFinal|AreaShape_Center_X,NucleiNegQCFinal|AreaShape_Compactness,NucleiNegQCFinal|AreaShape_Eccentricity,NucleiNegQCFinal|AreaShape_FormFactor,NucleiNegQCFinal|AreaShape_EquivalentDiameter,NucleiNegQCFinal|AreaShape_BoundingBoxArea,NucleiNegQCFinal|AreaShape_ConvexArea,NucleiNegQCFinal|AreaShape_MinFeretDiameter,NucleiNegQCFinal|AreaShape_Orientation,NucleiNegQCFinal|AreaShape_MajorAxisLength,NucleiNegQCFinal|AreaShape_Perimeter,NucleiNegQCFinal|AreaShape_EulerNumber,NucleiNegQCFinal|AreaShape_MaxFeretDiameter,NucleiNegQCFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MaxIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MassDisplacement_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MeanIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MedianIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_StdIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MADIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Number_Object_Number,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MassDisplacement_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MedianIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MADIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMaximum_Y,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMaximum_X,ISHobjectsNonNuclearFinal|AreaShape_ConvexArea,ISHobjectsNonNuclearFinal|AreaShape_Orientation,ISHobjectsNonNuclearFinal|AreaShape_Perimeter,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMinimum_Y,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMinimum_X,ISHobjectsNonNuclearFinal|AreaShape_EulerNumber,ISHobjectsNonNuclearFinal|AreaShape_MaxFeretDiameter,ISHobjectsNonNuclearFinal|AreaShape_Extent,ISHobjectsNonNuclearFinal|AreaShape_MedianRadius,ISHobjectsNonNuclearFinal|AreaShape_FormFactor,ISHobjectsNonNuclearFinal|AreaShape_MajorAxisLength,ISHobjectsNonNuclearFinal|AreaShape_MinorAxisLength,ISHobjectsNonNuclearFinal|AreaShape_Area,ISHobjectsNonNuclearFinal|AreaShape_Center_X,ISHobjectsNonNuclearFinal|AreaShape_Center_Y,ISHobjectsNonNuclearFinal|AreaShape_Eccentricity,ISHobjectsNonNuclearFinal|AreaShape_MaximumRadius,ISHobjectsNonNuclearFinal|AreaShape_EquivalentDiameter,ISHobjectsNonNuclearFinal|AreaShape_Compactness,ISHobjectsNonNuclearFinal|AreaShape_MeanRadius,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxArea,ISHobjectsNonNuclearFinal|AreaShape_Solidity,ISHobjectsNonNuclearFinal|AreaShape_MinFeretDiameter,ISHobjectsNonNuclearFinal|Number_Object_Number,ISHobjectsNonNuclearFinal|Parent_ISHobjectsQCfinal,NucleiPosQCfinal|AreaShape_BoundingBoxMinimum_X,NucleiPosQCfinal|AreaShape_BoundingBoxMinimum_Y,NucleiPosQCfinal|AreaShape_ConvexArea,NucleiPosQCfinal|AreaShape_EulerNumber,NucleiPosQCfinal|AreaShape_MeanRadius,NucleiPosQCfinal|AreaShape_MajorAxisLength,NucleiPosQCfinal|AreaShape_MinorAxisLength,NucleiPosQCfinal|AreaShape_Center_Y,NucleiPosQCfinal|AreaShape_Center_X,NucleiPosQCfinal|AreaShape_MaximumRadius,NucleiPosQCfinal|AreaShape_Solidity,NucleiPosQCfinal|AreaShape_BoundingBoxArea,NucleiPosQCfinal|AreaShape_Eccentricity,NucleiPosQCfinal|AreaShape_MinFeretDiameter,NucleiPosQCfinal|AreaShape_Extent,NucleiPosQCfinal|AreaShape_FormFactor,NucleiPosQCfinal|AreaShape_BoundingBoxMaximum_Y,NucleiPosQCfinal|AreaShape_BoundingBoxMaximum_X,NucleiPosQCfinal|AreaShape_Orientation,NucleiPosQCfinal|AreaShape_Perimeter,NucleiPosQCfinal|AreaShape_Area,NucleiPosQCfinal|AreaShape_MaxFeretDiameter,NucleiPosQCfinal|AreaShape_Compactness,NucleiPosQCfinal|AreaShape_EquivalentDiameter,NucleiPosQCfinal|AreaShape_MedianRadius,NucleiPosQCfinal|Intensity_MADIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MedianIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MassDisplacement_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_StdIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MeanIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Location_Center_X,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Location_Center_Y,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Number_Object_Number,NucleiPosQCfinal|Children_ISHobjectsNuclearFinal_Count,NucleiPosQCfinal|Parent_NucleiPositiveISH,NucleiPosQCfinal|Number_Object_Number,ISHobjectsNuclearFinal|Parent_ISHobjectsQCfinal,ISHobjectsNuclearFinal|Parent_NucleiPosQCfinal,ISHobjectsNuclearFinal|AreaShape_FormFactor,ISHobjectsNuclearFinal|AreaShape_MaxFeretDiameter,ISHobjectsNuclearFinal|AreaShape_MajorAxisLength,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMaximum_X,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMaximum_Y,ISHobjectsNuclearFinal|AreaShape_Extent,ISHobjectsNuclearFinal|AreaShape_ConvexArea,ISHobjectsNuclearFinal|AreaShape_BoundingBoxArea,ISHobjectsNuclearFinal|AreaShape_EquivalentDiameter,ISHobjectsNuclearFinal|AreaShape_Center_Y,ISHobjectsNuclearFinal|AreaShape_Center_X,ISHobjectsNuclearFinal|AreaShape_Perimeter,ISHobjectsNuclearFinal|AreaShape_MedianRadius,ISHobjectsNuclearFinal|AreaShape_Solidity,ISHobjectsNuclearFinal|AreaShape_Orientation,ISHobjectsNuclearFinal|AreaShape_Compactness,ISHobjectsNuclearFinal|AreaShape_MinFeretDiameter,ISHobjectsNuclearFinal|AreaShape_MinorAxisLength,ISHobjectsNuclearFinal|AreaShape_Eccentricity,ISHobjectsNuclearFinal|AreaShape_EulerNumber,ISHobjectsNuclearFinal|AreaShape_MaximumRadius,ISHobjectsNuclearFinal|AreaShape_MeanRadius,ISHobjectsNuclearFinal|AreaShape_Area,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMinimum_Y,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMinimum_X,ISHobjectsNuclearFinal|Location_Center_Y,ISHobjectsNuclearFinal|Location_Center_X,ISHobjectsNuclearFinal|Intensity_StdIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MADIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MassDisplacement_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MedianIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Number_Object_Number
+    Representation of Nan/Inf:NaN
+    Add a prefix to file names?:Yes
+    Filename prefix:Results_
+    Overwrite existing files without warning?:Yes
+    Data to export:ISHobjectsNonNuclearFinal
+    Combine these object measurements with those of the previous object?:No
+    File name:DATA.csv
+    Use the object name for the file name?:Yes
+
+ExportToSpreadsheet:[module_num:121|svn_version:'Unknown'|variable_revision_number:13|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the column delimiter:Comma (",")
+    Add image metadata columns to your object data file?:Yes
+    Add image file and folder names to your object data file?:Yes
+    Select the measurements to export:Yes
+    Calculate the per-image mean values for object measurements?:Yes
+    Calculate the per-image median values for object measurements?:No
+    Calculate the per-image standard deviation values for object measurements?:Yes
+    Output file location:Default Output Folder|
+    Create a GenePattern GCT file?:No
+    Select source of sample row name:Metadata
+    Select the image to use as the identifier:None
+    Select the metadata to use as the identifier:None
+    Export all measurement types?:No
+    Press button to select measurements:Image|Count_NucleiPosQCfinal,Image|Count_NucleiTotalQCFinal,Image|Count_ISHobjectsNonNuclearFinal,Image|Count_ISHobjectsNuclearFinal,Image|Count_NucleiNegQCFinal,Image|Count_ISHobjectsQCfinal,Image|Metadata_Target,Image|Metadata_Subfolder,Image|Metadata_Magnification,Image|Metadata_OptionalSuffix,Image|Metadata_SampleID,Image|FileName_Rawdata,Image|Group_Number,Image|Group_Length,Image|Group_Index,Image|Math_PercentNuclearISH,Image|Math_PercentPosNuclei,NucleiNegQCFinal|AreaShape_MedianRadius,NucleiNegQCFinal|AreaShape_BoundingBoxMinimum_Y,NucleiNegQCFinal|AreaShape_BoundingBoxMinimum_X,NucleiNegQCFinal|AreaShape_MaximumRadius,NucleiNegQCFinal|AreaShape_MeanRadius,NucleiNegQCFinal|AreaShape_Extent,NucleiNegQCFinal|AreaShape_Solidity,NucleiNegQCFinal|AreaShape_BoundingBoxMaximum_Y,NucleiNegQCFinal|AreaShape_BoundingBoxMaximum_X,NucleiNegQCFinal|AreaShape_MinorAxisLength,NucleiNegQCFinal|AreaShape_Area,NucleiNegQCFinal|AreaShape_Center_Y,NucleiNegQCFinal|AreaShape_Center_X,NucleiNegQCFinal|AreaShape_Compactness,NucleiNegQCFinal|AreaShape_Eccentricity,NucleiNegQCFinal|AreaShape_FormFactor,NucleiNegQCFinal|AreaShape_EquivalentDiameter,NucleiNegQCFinal|AreaShape_BoundingBoxArea,NucleiNegQCFinal|AreaShape_ConvexArea,NucleiNegQCFinal|AreaShape_MinFeretDiameter,NucleiNegQCFinal|AreaShape_Orientation,NucleiNegQCFinal|AreaShape_MajorAxisLength,NucleiNegQCFinal|AreaShape_Perimeter,NucleiNegQCFinal|AreaShape_EulerNumber,NucleiNegQCFinal|AreaShape_MaxFeretDiameter,NucleiNegQCFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MaxIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MassDisplacement_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MeanIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MedianIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_StdIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MADIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Number_Object_Number,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MassDisplacement_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MedianIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MADIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMaximum_Y,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMaximum_X,ISHobjectsNonNuclearFinal|AreaShape_ConvexArea,ISHobjectsNonNuclearFinal|AreaShape_Orientation,ISHobjectsNonNuclearFinal|AreaShape_Perimeter,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMinimum_Y,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMinimum_X,ISHobjectsNonNuclearFinal|AreaShape_EulerNumber,ISHobjectsNonNuclearFinal|AreaShape_MaxFeretDiameter,ISHobjectsNonNuclearFinal|AreaShape_Extent,ISHobjectsNonNuclearFinal|AreaShape_MedianRadius,ISHobjectsNonNuclearFinal|AreaShape_FormFactor,ISHobjectsNonNuclearFinal|AreaShape_MajorAxisLength,ISHobjectsNonNuclearFinal|AreaShape_MinorAxisLength,ISHobjectsNonNuclearFinal|AreaShape_Area,ISHobjectsNonNuclearFinal|AreaShape_Center_X,ISHobjectsNonNuclearFinal|AreaShape_Center_Y,ISHobjectsNonNuclearFinal|AreaShape_Eccentricity,ISHobjectsNonNuclearFinal|AreaShape_MaximumRadius,ISHobjectsNonNuclearFinal|AreaShape_EquivalentDiameter,ISHobjectsNonNuclearFinal|AreaShape_Compactness,ISHobjectsNonNuclearFinal|AreaShape_MeanRadius,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxArea,ISHobjectsNonNuclearFinal|AreaShape_Solidity,ISHobjectsNonNuclearFinal|AreaShape_MinFeretDiameter,ISHobjectsNonNuclearFinal|Number_Object_Number,ISHobjectsNonNuclearFinal|Parent_ISHobjectsQCfinal,NucleiPosQCfinal|AreaShape_BoundingBoxMinimum_X,NucleiPosQCfinal|AreaShape_BoundingBoxMinimum_Y,NucleiPosQCfinal|AreaShape_ConvexArea,NucleiPosQCfinal|AreaShape_EulerNumber,NucleiPosQCfinal|AreaShape_MeanRadius,NucleiPosQCfinal|AreaShape_MajorAxisLength,NucleiPosQCfinal|AreaShape_MinorAxisLength,NucleiPosQCfinal|AreaShape_Center_Y,NucleiPosQCfinal|AreaShape_Center_X,NucleiPosQCfinal|AreaShape_MaximumRadius,NucleiPosQCfinal|AreaShape_Solidity,NucleiPosQCfinal|AreaShape_BoundingBoxArea,NucleiPosQCfinal|AreaShape_Eccentricity,NucleiPosQCfinal|AreaShape_MinFeretDiameter,NucleiPosQCfinal|AreaShape_Extent,NucleiPosQCfinal|AreaShape_FormFactor,NucleiPosQCfinal|AreaShape_BoundingBoxMaximum_Y,NucleiPosQCfinal|AreaShape_BoundingBoxMaximum_X,NucleiPosQCfinal|AreaShape_Orientation,NucleiPosQCfinal|AreaShape_Perimeter,NucleiPosQCfinal|AreaShape_Area,NucleiPosQCfinal|AreaShape_MaxFeretDiameter,NucleiPosQCfinal|AreaShape_Compactness,NucleiPosQCfinal|AreaShape_EquivalentDiameter,NucleiPosQCfinal|AreaShape_MedianRadius,NucleiPosQCfinal|Intensity_MADIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MedianIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MassDisplacement_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_StdIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MeanIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Location_Center_X,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Location_Center_Y,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Number_Object_Number,NucleiPosQCfinal|Children_ISHobjectsNuclearFinal_Count,NucleiPosQCfinal|Parent_NucleiPositiveISH,NucleiPosQCfinal|Number_Object_Number,ISHobjectsNuclearFinal|Parent_ISHobjectsQCfinal,ISHobjectsNuclearFinal|Parent_NucleiPosQCfinal,ISHobjectsNuclearFinal|AreaShape_FormFactor,ISHobjectsNuclearFinal|AreaShape_MaxFeretDiameter,ISHobjectsNuclearFinal|AreaShape_MajorAxisLength,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMaximum_X,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMaximum_Y,ISHobjectsNuclearFinal|AreaShape_Extent,ISHobjectsNuclearFinal|AreaShape_ConvexArea,ISHobjectsNuclearFinal|AreaShape_BoundingBoxArea,ISHobjectsNuclearFinal|AreaShape_EquivalentDiameter,ISHobjectsNuclearFinal|AreaShape_Center_Y,ISHobjectsNuclearFinal|AreaShape_Center_X,ISHobjectsNuclearFinal|AreaShape_Perimeter,ISHobjectsNuclearFinal|AreaShape_MedianRadius,ISHobjectsNuclearFinal|AreaShape_Solidity,ISHobjectsNuclearFinal|AreaShape_Orientation,ISHobjectsNuclearFinal|AreaShape_Compactness,ISHobjectsNuclearFinal|AreaShape_MinFeretDiameter,ISHobjectsNuclearFinal|AreaShape_MinorAxisLength,ISHobjectsNuclearFinal|AreaShape_Eccentricity,ISHobjectsNuclearFinal|AreaShape_EulerNumber,ISHobjectsNuclearFinal|AreaShape_MaximumRadius,ISHobjectsNuclearFinal|AreaShape_MeanRadius,ISHobjectsNuclearFinal|AreaShape_Area,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMinimum_Y,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMinimum_X,ISHobjectsNuclearFinal|Location_Center_Y,ISHobjectsNuclearFinal|Location_Center_X,ISHobjectsNuclearFinal|Intensity_StdIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MADIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MassDisplacement_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MedianIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Number_Object_Number
+    Representation of Nan/Inf:NaN
+    Add a prefix to file names?:Yes
+    Filename prefix:Results_
+    Overwrite existing files without warning?:Yes
+    Data to export:NucleiPosQCfinal
+    Combine these object measurements with those of the previous object?:No
+    File name:DATA.csv
+    Use the object name for the file name?:Yes
+
+ExportToSpreadsheet:[module_num:122|svn_version:'Unknown'|variable_revision_number:13|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the column delimiter:Comma (",")
+    Add image metadata columns to your object data file?:Yes
+    Add image file and folder names to your object data file?:Yes
+    Select the measurements to export:Yes
+    Calculate the per-image mean values for object measurements?:Yes
+    Calculate the per-image median values for object measurements?:No
+    Calculate the per-image standard deviation values for object measurements?:Yes
+    Output file location:Default Output Folder|
+    Create a GenePattern GCT file?:No
+    Select source of sample row name:Metadata
+    Select the image to use as the identifier:None
+    Select the metadata to use as the identifier:None
+    Export all measurement types?:No
+    Press button to select measurements:Image|Count_NucleiPosQCfinal,Image|Count_NucleiTotalQCFinal,Image|Count_ISHobjectsNonNuclearFinal,Image|Count_ISHobjectsNuclearFinal,Image|Count_NucleiNegQCFinal,Image|Count_ISHobjectsQCfinal,Image|Metadata_Target,Image|Metadata_Subfolder,Image|Metadata_Magnification,Image|Metadata_OptionalSuffix,Image|Metadata_SampleID,Image|FileName_Rawdata,Image|Group_Number,Image|Group_Length,Image|Group_Index,Image|Math_PercentNuclearISH,Image|Math_PercentPosNuclei,NucleiNegQCFinal|AreaShape_MedianRadius,NucleiNegQCFinal|AreaShape_BoundingBoxMinimum_Y,NucleiNegQCFinal|AreaShape_BoundingBoxMinimum_X,NucleiNegQCFinal|AreaShape_MaximumRadius,NucleiNegQCFinal|AreaShape_MeanRadius,NucleiNegQCFinal|AreaShape_Extent,NucleiNegQCFinal|AreaShape_Solidity,NucleiNegQCFinal|AreaShape_BoundingBoxMaximum_Y,NucleiNegQCFinal|AreaShape_BoundingBoxMaximum_X,NucleiNegQCFinal|AreaShape_MinorAxisLength,NucleiNegQCFinal|AreaShape_Area,NucleiNegQCFinal|AreaShape_Center_Y,NucleiNegQCFinal|AreaShape_Center_X,NucleiNegQCFinal|AreaShape_Compactness,NucleiNegQCFinal|AreaShape_Eccentricity,NucleiNegQCFinal|AreaShape_FormFactor,NucleiNegQCFinal|AreaShape_EquivalentDiameter,NucleiNegQCFinal|AreaShape_BoundingBoxArea,NucleiNegQCFinal|AreaShape_ConvexArea,NucleiNegQCFinal|AreaShape_MinFeretDiameter,NucleiNegQCFinal|AreaShape_Orientation,NucleiNegQCFinal|AreaShape_MajorAxisLength,NucleiNegQCFinal|AreaShape_Perimeter,NucleiNegQCFinal|AreaShape_EulerNumber,NucleiNegQCFinal|AreaShape_MaxFeretDiameter,NucleiNegQCFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MaxIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MassDisplacement_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MeanIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MedianIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_StdIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_MADIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensity_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,NucleiNegQCFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiNegQCFinal|Number_Object_Number,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MassDisplacement_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MaxIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MedianIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MADIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_MeanIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNonNuclearFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMaximum_Y,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMaximum_X,ISHobjectsNonNuclearFinal|AreaShape_ConvexArea,ISHobjectsNonNuclearFinal|AreaShape_Orientation,ISHobjectsNonNuclearFinal|AreaShape_Perimeter,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMinimum_Y,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxMinimum_X,ISHobjectsNonNuclearFinal|AreaShape_EulerNumber,ISHobjectsNonNuclearFinal|AreaShape_MaxFeretDiameter,ISHobjectsNonNuclearFinal|AreaShape_Extent,ISHobjectsNonNuclearFinal|AreaShape_MedianRadius,ISHobjectsNonNuclearFinal|AreaShape_FormFactor,ISHobjectsNonNuclearFinal|AreaShape_MajorAxisLength,ISHobjectsNonNuclearFinal|AreaShape_MinorAxisLength,ISHobjectsNonNuclearFinal|AreaShape_Area,ISHobjectsNonNuclearFinal|AreaShape_Center_X,ISHobjectsNonNuclearFinal|AreaShape_Center_Y,ISHobjectsNonNuclearFinal|AreaShape_Eccentricity,ISHobjectsNonNuclearFinal|AreaShape_MaximumRadius,ISHobjectsNonNuclearFinal|AreaShape_EquivalentDiameter,ISHobjectsNonNuclearFinal|AreaShape_Compactness,ISHobjectsNonNuclearFinal|AreaShape_MeanRadius,ISHobjectsNonNuclearFinal|AreaShape_BoundingBoxArea,ISHobjectsNonNuclearFinal|AreaShape_Solidity,ISHobjectsNonNuclearFinal|AreaShape_MinFeretDiameter,ISHobjectsNonNuclearFinal|Number_Object_Number,ISHobjectsNonNuclearFinal|Parent_ISHobjectsQCfinal,NucleiPosQCfinal|AreaShape_BoundingBoxMinimum_X,NucleiPosQCfinal|AreaShape_BoundingBoxMinimum_Y,NucleiPosQCfinal|AreaShape_ConvexArea,NucleiPosQCfinal|AreaShape_EulerNumber,NucleiPosQCfinal|AreaShape_MeanRadius,NucleiPosQCfinal|AreaShape_MajorAxisLength,NucleiPosQCfinal|AreaShape_MinorAxisLength,NucleiPosQCfinal|AreaShape_Center_Y,NucleiPosQCfinal|AreaShape_Center_X,NucleiPosQCfinal|AreaShape_MaximumRadius,NucleiPosQCfinal|AreaShape_Solidity,NucleiPosQCfinal|AreaShape_BoundingBoxArea,NucleiPosQCfinal|AreaShape_Eccentricity,NucleiPosQCfinal|AreaShape_MinFeretDiameter,NucleiPosQCfinal|AreaShape_Extent,NucleiPosQCfinal|AreaShape_FormFactor,NucleiPosQCfinal|AreaShape_BoundingBoxMaximum_Y,NucleiPosQCfinal|AreaShape_BoundingBoxMaximum_X,NucleiPosQCfinal|AreaShape_Orientation,NucleiPosQCfinal|AreaShape_Perimeter,NucleiPosQCfinal|AreaShape_Area,NucleiPosQCfinal|AreaShape_MaxFeretDiameter,NucleiPosQCfinal|AreaShape_Compactness,NucleiPosQCfinal|AreaShape_EquivalentDiameter,NucleiPosQCfinal|AreaShape_MedianRadius,NucleiPosQCfinal|Intensity_MADIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MedianIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MassDisplacement_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_StdIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MaxIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Intensity_MeanIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensity_RedISHrescaleintensity,NucleiPosQCfinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Location_Center_X,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Location_Center_Y,NucleiPosQCfinal|Mean_ISHobjectsNuclearFinal_Number_Object_Number,NucleiPosQCfinal|Children_ISHobjectsNuclearFinal_Count,NucleiPosQCfinal|Parent_NucleiPositiveISH,NucleiPosQCfinal|Number_Object_Number,ISHobjectsNuclearFinal|Parent_ISHobjectsQCfinal,ISHobjectsNuclearFinal|Parent_NucleiPosQCfinal,ISHobjectsNuclearFinal|AreaShape_FormFactor,ISHobjectsNuclearFinal|AreaShape_MaxFeretDiameter,ISHobjectsNuclearFinal|AreaShape_MajorAxisLength,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMaximum_X,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMaximum_Y,ISHobjectsNuclearFinal|AreaShape_Extent,ISHobjectsNuclearFinal|AreaShape_ConvexArea,ISHobjectsNuclearFinal|AreaShape_BoundingBoxArea,ISHobjectsNuclearFinal|AreaShape_EquivalentDiameter,ISHobjectsNuclearFinal|AreaShape_Center_Y,ISHobjectsNuclearFinal|AreaShape_Center_X,ISHobjectsNuclearFinal|AreaShape_Perimeter,ISHobjectsNuclearFinal|AreaShape_MedianRadius,ISHobjectsNuclearFinal|AreaShape_Solidity,ISHobjectsNuclearFinal|AreaShape_Orientation,ISHobjectsNuclearFinal|AreaShape_Compactness,ISHobjectsNuclearFinal|AreaShape_MinFeretDiameter,ISHobjectsNuclearFinal|AreaShape_MinorAxisLength,ISHobjectsNuclearFinal|AreaShape_Eccentricity,ISHobjectsNuclearFinal|AreaShape_EulerNumber,ISHobjectsNuclearFinal|AreaShape_MaximumRadius,ISHobjectsNuclearFinal|AreaShape_MeanRadius,ISHobjectsNuclearFinal|AreaShape_Area,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMinimum_Y,ISHobjectsNuclearFinal|AreaShape_BoundingBoxMinimum_X,ISHobjectsNuclearFinal|Location_Center_Y,ISHobjectsNuclearFinal|Location_Center_X,ISHobjectsNuclearFinal|Intensity_StdIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MADIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MADIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MeanIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MinIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_IntegratedIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_UpperQuartileIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_UpperQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MeanIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensityEdge_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_StdIntensityEdge_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_LowerQuartileIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_LowerQuartileIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MassDisplacement_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MassDisplacement_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MedianIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MedianIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Intensity_MaxIntensity_RedISHrescaleintensity,ISHobjectsNuclearFinal|Intensity_MaxIntensity_ISHMedianFilterRescaleIntensity,ISHobjectsNuclearFinal|Number_Object_Number
+    Representation of Nan/Inf:NaN
+    Add a prefix to file names?:Yes
+    Filename prefix:Results_
+    Overwrite existing files without warning?:Yes
+    Data to export:NucleiNegQCFinal
+    Combine these object measurements with those of the previous object?:No
+    File name:DATA.csv
+    Use the object name for the file name?:Yes
