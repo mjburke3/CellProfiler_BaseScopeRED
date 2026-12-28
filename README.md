@@ -3,7 +3,7 @@
 Automated histology analysis pipelines for BaseScope/RNAscope RED chromogen signal detection in hematoxylin-counterstained brightfield sections of liver and skeletal muscle.
 
 > **Citation:** Burke MJ, Yue Y, Han J, et al. Manuscript under review.
-> **Archived release (DOI):** https://doi.org/(PENDING)
+> **Archived release (DOI):** https://doi.org/10.5281/zenodo.25732393 (v1.0)
 > **Nuclei segmentation models:** https://github.com/mjburke3/Cellpose-3-models (archived version: https://doi.org/10.5281/zenodo.25732059). Each model has a model card in that repository (`model_cards/`) describing its training, evaluation and the settings used here.
 
 ---

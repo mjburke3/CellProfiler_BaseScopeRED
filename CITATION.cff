@@ -4,6 +4,8 @@ title: "CellProfiler_BaseScopeRED: CellProfiler pipelines for BaseScope RED anal
 abstract: "CellProfiler pipelines for automated BaseScope/RNAscope RED chromogen in situ hybridization analysis in liver and skeletal muscle, with Cellpose nuclei segmentation."
 type: software
 license: MIT
+doi: "10.5281/zenodo.25732393"
+version: "1.0"
 authors:
   - family-names: Burke
     given-names: Matthew J.
