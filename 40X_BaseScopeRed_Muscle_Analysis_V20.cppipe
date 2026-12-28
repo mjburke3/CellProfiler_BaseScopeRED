@@ -1,6 +1,6 @@
 CellProfiler Pipeline: http://www.cellprofiler.org
 Version:5
-DateRevision:426
+DateRevision:427
 GitHash:
 ModuleCount:122
 HasImagePlaneDetails:False
@@ -105,59 +105,85 @@ ColorToGray:[module_num:7|svn_version:'Unknown'|variable_revision_number:4|show_
     Relative weight of the channel:1.0
     Image name:Channel1
 
-RunCellpose:[module_num:8|svn_version:'Unknown'|variable_revision_number:6|show_window:True|notes:['Segmentation of nuclei from greyscale brightfield image using user-trained machine learning model (1); trained on hematoxylin-stained canine muscle nuclei']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+RunCellpose:[module_num:8|svn_version:'Unknown'|variable_revision_number:7|show_window:True|notes:['Segmentation of nuclei from greyscale brightfield image using user-trained machine learning model (1); trained on hematoxylin-stained canine muscle nuclei']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Select the input image:RawdataGray
     Rescale images before running Cellpose:Yes
-    Run CellPose in docker or local python environment:Docker
-    Select Cellpose docker image:v2
-    Expected object diameter:cellprofiler/runcellpose_omnipose_no_pretrained:1.0.2
-    Detection mode:cellprofiler/runcellpose_with_pretrained:2.3.2
-    Name the output object:cellprofiler/runcellpose_with_pretrained:3.1.1.2
-    Use GPU:cellprofiler/runcellpose_with_pretrained:4.0.6
+    Run CellPose in a Docker/Podman container or local python environment:Docker
+    Select Cellpose version:v2
+    Select Cellpose docker image:cellprofiler/runcellpose_omnipose_no_pretrained:1.0.2
+    Select Cellpose docker image:cellprofiler/runcellpose_with_pretrained:2.3.2
+    Select Cellpose docker image:cellprofiler/runcellpose_with_pretrained:3.1.1.2
+    Select Cellpose docker image:cellprofiler/runcellpose_with_pretrained:4.0.6
+    Specify expected object diameter?:No
+    Expected object diameter:35
+    Detection mode:cyto
+    Detection mode:custom
+    Detection mode:cyto3
+    Detection mode:cpsam
+    Name the output object:RunCellpose_Brightfield
+    Use GPU:Yes
     Use averaging:No
-    Supply nuclei image as well?:35
-    Select the nuclei image:cyto
-    Save probability image?:custom
-    Name the probability image:cyto3
-    Location of the pre-trained model file:cpsam
-    Pre-trained model file name:RunCellpose_Brightfield
-    Flow threshold:Yes
-    Cell probability threshold:No
-    GPU memory share for each worker:No
-    Stitch Threshold:None
+    Supply nuclei image as well?:No
+    Select the nuclei image:None
+    Save probability image?:No
+    Name the probability image:Probabilities
+    Location of the pre-trained model file:Elsewhere...|C:\\Program Files\\CellProfiler\\CellPoseModels
+    Pre-trained model file name:20X_HE_CP3_nuc_v27
+    Flow threshold:0.7
+    Cell probability threshold:0.0
+    GPU memory share for each worker:0.1
+    Stitch Threshold:0.0
     Use 3D:No
-    Minimum size:Probabilities
-    Use Omnipose for mask reconstruction:Elsewhere...|C:\\Program Files\\CellProfiler\\CellPoseModels
-    Invert images:20X_HE_CP3_nuc_v27
-    Remove objects that are touching the edge?:0.7
-    Rescale probability map?:0.0
+    Minimum size:15
+    Use Omnipose for mask reconstruction:No
+    Invert images:No
+    Remove objects that are touching the edge?:No
+    Rescale probability map?:Yes
+    Preprocess image before segmentation?:No
+    Preprocessing model:denoise_cyto3
+    Save preprocessed image?:No
+    Name the preprocessed image:Preprocessed
+    Cache model between image sets:No
 
-RunCellpose:[module_num:9|svn_version:'Unknown'|variable_revision_number:6|show_window:True|notes:['Segmentation of nuclei from color-unmixed and noise reduced Hematoxylin image using user-trained machine learning model (2); trained on DAPI stained mouse muscle nuclei']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+RunCellpose:[module_num:9|svn_version:'Unknown'|variable_revision_number:7|show_window:True|notes:['Segmentation of nuclei from color-unmixed and noise reduced Hematoxylin image using user-trained machine learning model (2); trained on DAPI stained mouse muscle nuclei']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Select the input image:HematoxylinReducedNoise
     Rescale images before running Cellpose:Yes
-    Run CellPose in docker or local python environment:Docker
-    Select Cellpose docker image:v2
-    Expected object diameter:cellprofiler/runcellpose_omnipose_no_pretrained:1.0.2
-    Detection mode:cellprofiler/runcellpose_with_pretrained:2.3.2
-    Name the output object:cellprofiler/runcellpose_with_pretrained:3.1.1.2
-    Use GPU:cellprofiler/runcellpose_with_pretrained:4.0.6
+    Run CellPose in a Docker/Podman container or local python environment:Docker
+    Select Cellpose version:v2
+    Select Cellpose docker image:cellprofiler/runcellpose_omnipose_no_pretrained:1.0.2
+    Select Cellpose docker image:cellprofiler/runcellpose_with_pretrained:2.3.2
+    Select Cellpose docker image:cellprofiler/runcellpose_with_pretrained:3.1.1.2
+    Select Cellpose docker image:cellprofiler/runcellpose_with_pretrained:4.0.6
+    Specify expected object diameter?:No
+    Expected object diameter:35
+    Detection mode:cyto
+    Detection mode:custom
+    Detection mode:cyto3
+    Detection mode:cpsam
+    Name the output object:RunCellpose_Unmixed
+    Use GPU:Yes
     Use averaging:No
-    Supply nuclei image as well?:35
-    Select the nuclei image:cyto
-    Save probability image?:custom
-    Name the probability image:cyto3
-    Location of the pre-trained model file:cpsam
-    Pre-trained model file name:RunCellpose_Unmixed
-    Flow threshold:Yes
-    Cell probability threshold:No
-    GPU memory share for each worker:No
-    Stitch Threshold:None
+    Supply nuclei image as well?:No
+    Select the nuclei image:None
+    Save probability image?:No
+    Name the probability image:Probabilities
+    Location of the pre-trained model file:Elsewhere...|C:\\Program Files\\CellProfiler\\CellPoseModels
+    Pre-trained model file name:Nuclei_V10
+    Flow threshold:0.7
+    Cell probability threshold:0.0
+    GPU memory share for each worker:0.1
+    Stitch Threshold:0.0
     Use 3D:No
-    Minimum size:Probabilities
-    Use Omnipose for mask reconstruction:Elsewhere...|C:\\Program Files\\CellProfiler\\CellPoseModels
-    Invert images:Nuclei_V10
-    Remove objects that are touching the edge?:0.7
-    Rescale probability map?:0.0
+    Minimum size:15
+    Use Omnipose for mask reconstruction:No
+    Invert images:No
+    Remove objects that are touching the edge?:No
+    Rescale probability map?:Yes
+    Preprocess image before segmentation?:No
+    Preprocessing model:denoise_cyto3
+    Save preprocessed image?:No
+    Name the preprocessed image:Preprocessed
+    Cache model between image sets:No
 
 MeasureObjectIntensity:[module_num:10|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:['Measures intensity of UnMixed Exclusion and Hematoxylin color in nuclei segmented from the brightfield image for first QC']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Select images to measure:Exclusion, Hematoxylin

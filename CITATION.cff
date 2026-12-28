@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, and cite the associated manuscript (Burke MJ, Yue Y, Han J, et al., manuscript under review)."
+title: "CellProfiler_BaseScopeRED: CellProfiler pipelines for BaseScope RED analysis"
+abstract: "CellProfiler pipelines for automated BaseScope/RNAscope RED chromogen in situ hybridization analysis in liver and skeletal muscle, with Cellpose nuclei segmentation."
+type: software
+license: MIT
+authors:
+  - family-names: Burke
+    given-names: Matthew J.
+    orcid: "https://orcid.org/0000-0002-9112-5452"
+    affiliation: "Department of Molecular Microbiology and Immunology, School of Medicine, University of Missouri, Columbia, MO"
+repository-code: "https://github.com/mjburke3/CellProfiler_BaseScopeRED"
+keywords:
+  - "CellProfiler"
+  - "BaseScope"
+  - "RNAscope"
+  - "in situ hybridization"
+  - "image analysis"

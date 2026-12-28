@@ -1,6 +1,6 @@
 CellProfiler Pipeline: http://www.cellprofiler.org
 Version:5
-DateRevision:426
+DateRevision:427
 GitHash:
 ModuleCount:112
 HasImagePlaneDetails:False
@@ -84,13 +84,21 @@ ReduceNoise:[module_num:7|svn_version:'Unknown'|variable_revision_number:1|show_
     Distance:5
     Cut-off distance:0.025
 
-RunCellpose:[module_num:8|svn_version:'Unknown'|variable_revision_number:6|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+RunCellpose:[module_num:8|svn_version:'Unknown'|variable_revision_number:7|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Select the input image:HematoxylinReducedNoise
     Rescale images before running Cellpose:Yes
-    Run CellPose in docker or local python environment:Docker
+    Run CellPose in a Docker/Podman container or local python environment:Docker
+    Select Cellpose version:v2
+    Select Cellpose docker image:cellprofiler/runcellpose_omnipose_no_pretrained:1.0.2
     Select Cellpose docker image:cellprofiler/runcellpose_with_pretrained:2.3.2
+    Select Cellpose docker image:cellprofiler/runcellpose_with_pretrained:3.1.1.2
+    Select Cellpose docker image:cellprofiler/runcellpose_with_pretrained:4.0.6
+    Specify expected object diameter?:No
     Expected object diameter:50
+    Detection mode:cyto
     Detection mode:custom
+    Detection mode:cyto3
+    Detection mode:cpsam
     Name the output object:RunCellpose
     Use GPU:No
     Use averaging:No
@@ -110,6 +118,11 @@ RunCellpose:[module_num:8|svn_version:'Unknown'|variable_revision_number:6|show_
     Invert images:No
     Remove objects that are touching the edge?:No
     Rescale probability map?:Yes
+    Preprocess image before segmentation?:No
+    Preprocessing model:denoise_cyto3
+    Save preprocessed image?:No
+    Name the preprocessed image:Preprocessed
+    Cache model between image sets:No
 
 MeasureObjectIntensity:[module_num:9|svn_version:'Unknown'|variable_revision_number:4|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
     Select images to measure:Exclusion, Hematoxylin, HematoxylinReducedNoise, RedISH
